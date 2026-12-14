@@ -1,0 +1,18 @@
+[
+  {
+    "role": "system",
+    "content": "You are a concise assistant."
+  },
+  {
+    "role": "user",
+    "content": "Name the three primary colours of light."
+  },
+  {
+    "role": "assistant",
+    "content": "Red, green and blue."
+  },
+  {
+    "role": "user",
+    "content": "Which two of them mix to make yellow?"
+  }
+]

@@ -1,0 +1,94 @@
+% fig:architecture -- exported artifact set and per-request runtime flow of the VectorSpace design.
+% Standalone-includable TikZ (no \documentclass): \input{figures/architecture.tex} inside a figure.
+% Preamble needs:  \usepackage{tikz}
+%                  \usetikzlibrary{positioning,arrows.meta,fit,calc,backgrounds}
+% Natural width about 15.6 cm; for a narrower text block wrap it in \resizebox{\textwidth}{!}{...}.
+% Content: artifact names, compute units and request steps from runtime/README.md
+% ("Model directory", "How a request runs"). No measured values.
+\begin{tikzpicture}[
+    font=\footnotesize,
+    >={Stealth[length=1.5mm,width=1.2mm]},
+    box/.style={draw, rounded corners=1.5pt, align=center, inner sep=2pt, line width=0.5pt,
+               execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+    stage/.style={box, fill=white, text width=25.5mm, minimum height=13mm},
+    cpu/.style={box, fill=black!8, text width=23mm, minimum height=8mm},
+    dec/.style={box, fill=white, text width=29mm, minimum height=11mm},
+    wri/.style={box, fill=white, dashed, text width=25mm, minimum height=11mm},
+    st/.style={draw, double, double distance=0.7pt, rounded corners=4pt, align=center,
+               fill=black!14, text width=21mm, minimum height=11mm, inner sep=2pt, line width=0.4pt},
+    lbl/.style={font=\scriptsize\itshape, inner sep=1pt, align=center},
+    ttl/.style={font=\scriptsize\bfseries, inner sep=1pt, anchor=south west},
+    flow/.style={->, line width=0.6pt},
+    bg/.style={->, line width=0.5pt, densely dashed},
+  ]
+
+  % ================================================================ runtime flow (top)
+  \node[ttl] at (-1.2, 1.05) {Runtime (Swift): one request};
+  \node[stage] (prompt) at (0.0, 0) {Prompt\\(templated tokens)};
+  \node[stage] (sel)    at (3.05, 0) {Bucket selection:\\first bucket larger\\than the prompt};
+  \node[stage] (pre)    at (6.1, 0)  {Prefill, one pass\\bucket 64: \texttt{decoderExt}$_i$\\larger: \texttt{decoderPrefill}$_i$};
+  \node[stage] (dcd)    at (9.15, 0) {Decode,\\one token per step:\\\texttt{decoderExt}$_i$};
+  \node[stage] (hop)    at (13.55, 0) {Bucket hop:\\next larger bucket by\\new input shapes,\\no KV copy};
+
+  \draw[flow] (prompt) -- (sel);
+  \draw[flow] (sel) -- (pre);
+  \draw[flow] (pre) -- (dcd);
+  \draw[flow] ([yshift=2.5mm]dcd.east) -- node[lbl, above] {bucket full} ([yshift=2.5mm]hop.west);
+  \draw[flow] ([yshift=-2.5mm]hop.west) -- node[lbl, below] {continue} ([yshift=-2.5mm]dcd.east);
+  \draw[flow] ([xshift=-3.5mm]dcd.north) arc[start angle=180, end angle=0, radius=3.5mm];
+  \node[lbl, above=5.0mm of dcd.north] {next token};
+
+  \node[box, dashed, text width=86mm, minimum height=8mm, fill=white] (cw) at (8.45, -1.85)
+      {Cache writes in the background: \texttt{prefillCache}$_i$ after the prefill,
+       \texttt{extCache}$_i$ after each token; awaited only when the next token reaches chunk $i$};
+  \draw[bg] (pre.south) -- (pre.south |- cw.north);
+  \draw[bg] (dcd.south) -- (dcd.south |- cw.north);
+
+  % ================================================================ artifact set (bottom)
+  \node[ttl] at (-1.2, -2.75) {Exported artifacts (Core ML)};
+
+  % CPU-only models
+  \node[cpu] (emb) at (-0.45, -4.35) {\texttt{emb}\\embedding};
+  \node[cpu] (m64) at (-0.45, -5.45) {\texttt{maskPrefill64}};
+  \node[cpu] (mp)  at (-0.45, -6.35) {\texttt{maskPrefill}};
+  \node[lbl, below=1.2mm of mp] (cpul) {CPU only};
+  \begin{scope}[on background layer]
+    \node[draw=black!55, rounded corners=3pt, line width=0.4pt, inner sep=1.6mm,
+          fit=(emb)(m64)(mp)(cpul)] (cpug) {};
+  \end{scope}
+
+  % one decoder chunk (the same set exists for every chunk i = 1..n)
+  \node[dec] (dp) at (3.85, -4.2) {\texttt{decoderPrefill}$_i$\\declares no state;\\prefill of buckets $>$ 64};
+  \node[dec] (de) at (3.85, -7.0) {\texttt{decoderExt}$_i$\\reads the state;\\decode, prefill of bucket 64};
+  \node[st]  (state) at (6.95, -5.6) {\texttt{MLState}$_i$: KV cache\\sized for the\\largest bucket};
+  \node[wri] (pc) at (10.0, -4.2) {\texttt{prefillCache}$_i$\\writes the prompt's KV};
+  \node[wri] (ec) at (10.0, -7.0) {\texttt{extCache}$_i$\\writes one token's KV\\at its position};
+
+  \draw[flow] (dp.east) -- node[lbl, above] {new KV (output)} (pc.west);
+  \draw[flow] (de.east) -- node[lbl, below] {new KV (output)} (ec.west);
+  \draw[->, line width=0.5pt, densely dotted] (state.west) -| node[lbl, above, pos=0.25] {read} (de.north);
+  \draw[->, line width=0.9pt] ([xshift=-4mm]pc.south) |- node[lbl, right, pos=0.3] {write} ([yshift=2mm]state.east);
+  \draw[->, line width=0.9pt] ([xshift=-4mm]ec.north) |- node[lbl, right, pos=0.3] {write} ([yshift=-2mm]state.east);
+
+  \begin{scope}[on background layer]
+    \node[draw, rounded corners=3pt, line width=0.45pt, fill=black!2, inner xsep=2.2mm,
+          inner ysep=2.0mm, fit=(dp)(de)(pc)(ec)(state), yshift=-0.8mm] (chunk) {};
+    \draw[rounded corners=3pt, line width=0.35pt, draw=black!45, fill=black!1]
+      ($(chunk.south west)+(1.2mm,-1.2mm)$) rectangle ($(chunk.north east)+(1.2mm,-1.2mm)$);
+    \draw[rounded corners=3pt, line width=0.35pt, draw=black!30, fill=white]
+      ($(chunk.south west)+(2.4mm,-2.4mm)$) rectangle ($(chunk.north east)+(2.4mm,-2.4mm)$);
+    \node[draw, rounded corners=3pt, line width=0.45pt, fill=black!2, inner xsep=2.2mm,
+          inner ysep=2.0mm, fit=(dp)(de)(pc)(ec)(state), yshift=-0.8mm] {};
+  \end{scope}
+  \node[lbl, anchor=south, fill=white, inner sep=1pt] at (chunk.north)
+      {chunk $i$ of $n$ (CPU+NE); inputs enumerated over the buckets, e.g.\ 64, 2500, 4500};
+
+  % optional separate head
+  \node[box, text width=17mm, minimum height=11mm] (head) at (13.75, -5.6)
+      {\texttt{head}\\optional; else\\fused into chunk $n$};
+  \node[lbl, below=1mm of head] {logits in three parts};
+
+  % data path
+  \draw[flow] (cpug.east |- state) -- node[lbl, above, align=center] {hidden\\states,\\mask} ([xshift=-0.5mm]chunk.west |- state);
+  \draw[flow] ([xshift=2.4mm]chunk.east |- head) -- (head.west);
+\end{tikzpicture}

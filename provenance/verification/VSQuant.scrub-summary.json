@@ -1,0 +1,17 @@
+{
+ "distinct_identities_found": 3,
+ "replacements": {
+  "tokens": 34,
+  "report_fields": 0,
+  "literals": 0,
+  "paths": 101,
+  "created_by": 0,
+  "dev_team": 0,
+  "asset_uuids": 0,
+  "voice_lines": 0,
+  "names": 0,
+  "blobs_changed": 22,
+  "messages_changed": 0
+ },
+ "deleted_paths": []
+}

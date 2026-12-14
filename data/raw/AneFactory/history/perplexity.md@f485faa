@@ -1,0 +1,42 @@
+0.6B torch
+
+
+OpenAssistant Conversation Results (2000 char limit):
+Full Conversation Perplexity: 12.6460
+Min Full Perplexity: 3.1455
+Max Full Perplexity: 50.2641
+Median Full Perplexity: 8.9081
+Std Full Perplexity: 10.7561
+
+Assistant Response-Only Perplexity: 9300.3057
+Min Response Perplexity: 6.6008
+Max Response Perplexity: 447035.2215
+Median Response Perplexity: 24.3348
+Std Response Perplexity: 62574.2008
+
+Total conversations evaluated: 50
+Average conversation length: 1284 characters
+Max conversation length: 1998 characters
+Conversations truncated: 31/50 (62.0%)
+Sample efficiency: 50 samples collected with 2000 char limit
+
+1.7B
+
+OpenAssistant Conversation Results (2000 char limit):
+Full Conversation Perplexity: 11.0738
+Min Full Perplexity: 2.7668
+Max Full Perplexity: 59.7626
+Median Full Perplexity: 7.0101
+Std Full Perplexity: 11.1426
+
+Assistant Response-Only Perplexity: 50363.8741
+Min Response Perplexity: 3.2394
+Max Response Perplexity: 2508398.6152
+Median Response Perplexity: 15.7182
+Std Response Perplexity: 351149.8882
+
+Total conversations evaluated: 50
+Average conversation length: 1284 characters
+Max conversation length: 1998 characters
+Conversations truncated: 31/50 (62.0%)
+Sample efficiency: 50 samples collected with 2000 char limit

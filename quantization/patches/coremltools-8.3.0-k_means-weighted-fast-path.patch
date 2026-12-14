@@ -1,0 +1,90 @@
+Sensitivity-weighted fast k-means path for coremltools' torch-side palettizer.
+
+Upstream : coremltools 8.3.0 (PyPI wheel; git tag "8.3", commit 07ffd86),
+           coremltools/optimize/torch/_utils/k_means.py
+           sha256 554c8368328434d01a050a38c314cfea3a5b1017b499c0270c4f5409dfba84a3
+Result   : sha256 5b1e94f8f9551f97abd5eacaf1e5a729ae97a7c69e4ba9b3cad34607831efb4f
+           (the file VSQuant copied over the installed one; first committed 2025-07-11)
+Apply    : cd <site-packages> && patch -p1 < this-file
+           or: python scripts/apply_patches.py apply
+
+This is the patch exactly as it was run, including three debug print() calls and
+trailing whitespace. Upstream licence: BSD-3-Clause (see vendor/coremltools/LICENSE.txt).
+
+--- a/coremltools/optimize/torch/_utils/k_means.py
++++ b/coremltools/optimize/torch/_utils/k_means.py
+@@ -551,21 +551,61 @@
+         block_weight_flatten = block_weight.flatten().numpy()
+         if block_importance is not None:
+             block_importance_flatten = block_importance.flatten().numpy()
+-            kmeans_results = _kmeans1d.cluster(
+-                block_weight_flatten,
+-                num_clusters,
+-                weights=block_importance_flatten,
+-            )
++            
++            # Add fast k-means mode support similar to the elif block
++            if config.enable_fast_kmeans_mode and (
++                _np.max(block_weight_flatten) <= _np.finfo(_np.float16).max
++                and _np.min(block_weight_flatten) >= _np.finfo(_np.float16).min
++            ):
++                # Cast fp32 -> fp16
++                if block_weight_flatten.dtype != _np.float16:
++                    block_weight_flatten = block_weight_flatten.astype(_np.float16)
++                
++                # Rounding
++                scale = 10**config.rounding_precision
++                block_weight_flatten = (
++                    _np.round(block_weight_flatten.astype(_np.float32) * scale) / scale
++                )
++                
++                # To speed up parallel kmeans, use numpy.unique instead of
++                # torch.unique in multiprocessing setting.
++                values, indices, counts = _np.unique(
++                    block_weight_flatten,
++                    return_inverse=True,
++                    return_counts=True,
++                )
++                
++                # Aggregate importance weights for unique values
++                importance_aggregated = _np.zeros(len(values))
++                for i, count in enumerate(counts):
++                    importance_aggregated[i] = _np.sum(block_importance_flatten[indices == i])
++                
++                num_clusters = min(len(values), num_clusters)
++                kmeans_results = _kmeans1d.cluster(values, num_clusters, weights=importance_aggregated)
++                # Expand clusters according to np.unique indices
++                # XXX: kmeans_results is a namedtuple, which is why we use this constructor
++                kmeans_results = type(kmeans_results)(
++                    clusters=_np.array(kmeans_results.clusters)[indices].tolist(),
++                    centroids=kmeans_results.centroids,
++                )
++            else:
++                kmeans_results = _kmeans1d.cluster(
++                    block_weight_flatten,
++                    num_clusters,
++                    weights=block_importance_flatten,
++                )
+         elif (block_weight_flatten.dtype == _np.float16) or (
+             config.enable_fast_kmeans_mode
+             and _np.max(block_weight_flatten) <= _np.finfo(_np.float16).max
+             and _np.min(block_weight_flatten) >= _np.finfo(_np.float16).min
+         ):
++            print("elif (block_weight_flatten.dtype == _np.float16) or (")
+             # With fp16 values we often have a reduced amount of unique values
+             # and performing weighted kmeans becomes much faster
+ 
+             # Add rounding before computing unique values to further reduce clustered weight size
+             if config.enable_fast_kmeans_mode:
++                print("config.enable_fast_kmeans_mode")
+                 # Cast fp32 -> fp16
+                 if block_weight_flatten.dtype != _np.float16:
+                     block_weight_flatten = block_weight_flatten.astype(_np.float16)
+@@ -592,6 +632,7 @@
+                 centroids=kmeans_results.centroids,
+             )
+         else:
++            print("XXX else")
+             kmeans_results = _kmeans1d.cluster(block_weight_flatten, num_clusters)
+ 
+         # First create numpy array from list and then tensor from numpy array.

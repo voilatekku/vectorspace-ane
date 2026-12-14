@@ -1,0 +1,105 @@
+\section{Implementation}\label{sec:implementation}
+
+The release realizes the design in a Python converter, a Swift runtime, quantization scripts and an iOS
+tester app. This section states what changed from the 2025 code and what was verified.
+
+\subsection{Converter (\texttt{anefactory})}\label{subsec:impl-converter}
+
+The converter, the Python package \texttt{anefactory}, re-implements the model as PyTorch
+modules~\citep{paszke2019pytorch}, loads Hugging Face checkpoints~\citep{wolf2020transformers}, and traces
+and converts the modules with coremltools~\citep{apple2017coremltools} 8.3.0~\citep{coremltools2025v83}. The
+last conversion recorded in the original notebooks, of the OuteTTS-1.0-0.6B speech model
+\citep{outeai2024outetts} converted as the Qwen3 architecture, corresponds to:
+% source: converter/README.md "Quick start" and "Configurations the author actually ran"
+{\small
+\begin{verbatim}
+python -m anefactory.convert --arch qwen3 \
+    --model <checkpoint_dir> --out <out_dir> \
+    --seq-lens 64 2500 4500 --split 28 \
+    --integrated-head --palettize 8 --compile
+\end{verbatim}
+}
+\noindent The README lists the four converter calls that the original repositories record, among them the
+last Qwen3-0.6B conversion of Section~\ref{subsec:design-buckets}; no other configuration is documented.
+
+Two checks run during every conversion. The first aborts if the enumerated shape tables in the saved
+specification differ from the requested ones, which guards the property that replaced the July 2025
+hand-edit of coremltools (Section~\ref{subsec:design-buckets}). The second converts a miniature
+state-writing model and tests, under CPU and CPU+NE, whether a write at a runtime position lands in the
+requested slot. With the default \texttt{extCacheVariant="auto"} the 2025 \texttt{slice\_update} writer is
+exported only if this probe passes, and otherwise the \texttt{where} writer, whose per-token cost scales with
+$W_{\max}$ (Section~\ref{subsec:design-state}). The probe tests the conversion machine, not the target device.
+The prefill mask defaults to \texttt{maskVariant="permuted"}, the exact permutation of
+Equation~(\ref{eq:mask-perm}), and \texttt{-{}-reproduce-2025} (Python: \texttt{reproduce2025=True}) restores
+the 2025 graph choices with a printed list of known defects (Section~\ref{subsec:audit-defects}).
+% source: converter/README.md "Release defaults and --reproduce-2025"; converter/CHANGES.md A10, A11, A19-A23
+
+The module \path{inference.py} ports the runtime's control flow line by line to Python (prefill, cache
+writes, decode, bucket hop; greedy only). It runs the exported packages with one \texttt{MLState} per chunk
+under the runtime's compute units, or the same modules in float32; this port, not the Swift runtime,
+executed the converted models for the release.
+
+\subsection{Runtime (Swift package VectorSpace)}\label{subsec:impl-runtime}
+
+The runtime (iOS~18 and macOS~15 or later) first loads and discards every ext model and writer, to trigger
+Core ML's on-device specialization according to the code; it then loads them with
+CPU+NE~\citep{apple2026cpuandneuralengine}, \texttt{emb} and the mask models on the CPU, and runs 30 warm-up
+predictions in the 64 bucket.
+% source: runtime/README.md "How a request runs", "Model directory"
+A request selects the first bucket strictly larger than the templated prompt, or the largest bucket with
+the prompt truncated from the front of the oldest non-system message. The 64 bucket is prefilled by the ext
+models. For larger buckets the ext models are unloaded, at most three prefill chunks are resident, each is
+released right after its prediction, and the ext models are reloaded in the background. Cache writes run as
+background tasks awaited only when the next token reaches the chunk; the next token is computed one step
+ahead of the consumer; a bucket hop changes only input shapes.
+% source: runtime/README.md "How a request runs"; runtime/Sources/VectorSpace/TokenStream.swift
+
+Limitations of the 2025 runtime were kept (no KV reuse across turns, no sliding-window eviction, one
+request at a time, hard-coded chat templates); speculative-decoding and OuteTTS code compile but are not
+wired in. For the release the package was built and its pure-logic suites run with Swift~6.3 on macOS,
+and the library was cross-compiled for iOS~18; the runtime has not been run with models from the released
+converter on any device.
+% source: runtime/README.md "Known limitations", "Building and testing"; converter/TESTED_VERSIONS.md "Not tested"
+
+\subsection{Quantization scripts and tester app}\label{subsec:impl-quant}\label{subsec:impl-tester}
+
+The directory \path{quantization/} cleans up a private repository (24 commits, 2025-07-12 to 2025-09-05)
+that implements the PyTorch half of Route~B (Section~\ref{subsec:design-palettization}).
+% prov: PROVENANCE.md 2 942a4cc (first commit), 9de6330 (last commit)
+The 2025 scripts overwrote installed coremltools and transformers files; the release ships unified diffs
+installed reversibly by a version-checking script. By default it reproduces the as-run calibration;
+\texttt{-{}-corrected-calibration} has been run only on tiny random models.
+% source: quantization/README.md, quantization/CHANGES.md
+
+The tester app (\path{tools/model-tester/}) is the iOS app behind the ``App'' timings and pressure counts
+in the 2025 notes. It times one prediction of a model chunk and then the mean of 50 (the label says 20) with
+random inputs, and in its pressure test loads up to 30 copies without running them, with CPU+NE and the
+hint \texttt{reshapeFrequency = .frequent}. In the released code it keeps one \texttt{MLState} per copy; the
+state array dates from 2025-08-18, after every recorded count, so the recorded counts are of model
+instances without a retained state.
+% prov: PROVENANCE.md 3.2 b548608
+Model names and shapes were edited by hand between experiments, so the code state behind an individual
+number is not known. For the release it was compiled, not launched.
+% source: tools/model-tester/README.md, tools/model-tester/CHANGES.md
+
+\subsection{From private code to release}\label{subsec:impl-release}
+
+Algorithms and numerics are preserved, and every behavior change is listed with before, after and reason
+in \path{converter/CHANGES.md} and \path{runtime/CHANGES.md} (for example, strict weight loading, and an
+untied checkpoint no longer uses the embedding as its LM head). None of these alters a conversion that
+worked in 2025; only the two new defaults do. In the runtime, the top-p and min-p samplers were
+corrected (Section~\ref{subsec:audit-defects}, item~(e)). Deliberately unchanged, and documented as risks,
+are the \texttt{-inf} masks, the epsilon-free norm, fp16 positions and padding id~0.
+% source: converter/CHANGES.md A1-A8, A14, A22, "Deliberately NOT changed"; runtime/CHANGES.md A1, F
+
+The directory \path{converter/legacy/} keeps scrubbed, otherwise unmodified copies of the final 2025 sources
+(from the private repository's archival commit of 2026-08-29)
+% prov: PROVENANCE.md 2 88c9252
+and of the July 2025 snapshot,
+% prov: PROVENANCE.md 3.2 958e93f
+so each change can be checked by diffing. \path{NOTICE} and per-directory \path{THIRD_PARTY.md} files name
+every file derived from third-party code with its license. No ANEMLL file is in the release tree; the copy of ANEMLL's
+Llama converter (MIT) in our first conversion commit exists only in the scrubbed history, and \path{NOTICE}
+reproduces its license.
+% prov: PROVENANCE.md 3.2 dab22e2
+% source: NOTICE, converter/THIRD_PARTY.md, runtime/THIRD_PARTY.md

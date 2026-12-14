@@ -1,0 +1,21 @@
+{
+ "distinct_identities_found": 2,
+ "replacements": {
+  "tokens": 0,
+  "report_fields": 0,
+  "literals": 0,
+  "paths": 0,
+  "created_by": 4,
+  "dev_team": 6,
+  "asset_uuids": 0,
+  "voice_lines": 0,
+  "names": 0,
+  "blobs_changed": 5,
+  "messages_changed": 0
+ },
+ "deleted_paths": [
+  "test.xcodeproj/project.xcworkspace/xcuserdata/<user>/UserInterfaceState.xcuserstate",
+  "test.xcodeproj/xcuserdata/<user>/xcdebugger/Breakpoints_v2.xcbkptlist",
+  "test.xcodeproj/xcuserdata/<user>/xcschemes/xcschememanagement.plist"
+ ]
+}

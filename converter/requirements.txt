@@ -1,0 +1,21 @@
+# Exact versions this release was TESTED with (see TESTED_VERSIONS.md).
+# Python 3.11.  macOS 15 or newer is needed to run the converted models
+# (Core ML state).  Only macOS 26.5.2 was tested.
+#
+# Relation to the author's environment:
+#   coremltools 8.3.0, torch 2.7.1, safetensors 0.5.3, scikit-learn 1.5.1 and
+#   transformers 4.53.x are the author's pins (July 2025 requirements.txt:
+#   transformers 4.53.1; quantization requirements: 4.53.2).
+#   numpy: the July requirements pinned 2.3.1, but coremltools 8.3.0 cannot
+#   convert the final ext decoder with numpy >= 2.3 ("dtype attribute is not a
+#   valid dtype instance" in the torch frontend's slice handling), so 2.2.6 is
+#   pinned here.  Which numpy the author's final environment had is not recorded.
+coremltools==8.3.0
+torch==2.7.1
+transformers==4.53.2
+numpy==2.2.6
+safetensors==0.5.3
+scikit-learn==1.5.1
+accelerate==1.8.1
+# tests
+pytest==9.2.0

@@ -1,0 +1,69 @@
+{
+ "repo": "VSModelTester.git",
+ "commits_original": 22,
+ "commits_scrubbed": 22,
+ "date_pairs_identical": true,
+ "first_author_date": "2025-07-16T18:06:12+09:00",
+ "last_author_date": "2026-08-29T22:46:02+09:00",
+ "branches": {
+  "main": {
+   "commits_original": 22,
+   "commits_scrubbed": 22,
+   "first": "2025-07-16T18:06:12+09:00",
+   "last": "2026-08-29T22:46:02+09:00",
+   "head_original": "495627e",
+   "head_scrubbed": "0e8f509"
+  }
+ },
+ "commit_map_bijective": true,
+ "parents_and_dates_preserved_per_commit": true,
+ "commits_with_unchanged_tree": 0,
+ "distinct_identities_original": 2,
+ "distinct_identities_scrubbed": 1,
+ "only_neutral_identity": true,
+ "fsck_exit": 0,
+ "fsck_output_lines": 0,
+ "unreachable_objects": 0,
+ "log_p_bytes": 155312,
+ "grep_counts": {
+  "hf_[A-Za-z0-9]{20,}": 0,
+  "ghp_": 0,
+  "github_pat_": 0,
+  "gho_/ghs_/ghu_/ghr_": 0,
+  "private key block": 0,
+  "/Users/<x> other than /Users/USER/": 0,
+  "escaped \\/Users\\/<x> other than USER": 0,
+  "/Volumes/<x> other than /Volumes/VOLUME/": 0,
+  "/var/folders/<x> other than placeholder": 0,
+  "@gmail": 0,
+  "e-mail address other than the neutral one": 0,
+  "xcuserdata as a tracked path": 0,
+  "xcuserdata mentioned in file content, e.g. a .gitignore rule (informational)": 0,
+  "mobileconfig": 0,
+  ".DS_Store as a tracked path": 0,
+  "DEVELOPMENT_TEAM with a value": 0,
+  "serialNumber/deviceID/displayName with a value": 0,
+  "Created by <someone else>": 0,
+  "***REMOVED*** markers (informational)": 0,
+  "device literals from original (serials, device IDs, device names)": 0,
+  "personal-name tokens from original identities/paths (case-insensitive)": 0,
+  "original e-mail addresses": 0,
+  "personal voice transcript": 0
+ },
+ "grep_all_zero": true,
+ "distinct_paths_in_history": 20,
+ "paths_in_deleted_categories": 0,
+ "blobs": 47,
+ "largest_blob_bytes": 20224,
+ "gitleaks_default_rules": {
+  "exit": 0,
+  "findings": 0,
+  "by_rule_and_file": {}
+ },
+ "gitleaks_with_documented_allowlist": {
+  "exit": 0,
+  "findings": 0,
+  "by_rule_and_file": {}
+ },
+ "ALL_CHECKS_PASSED": true
+}

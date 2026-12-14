@@ -1,0 +1,111 @@
+% main.tex -- Context Buckets for LLM Decoding on the Apple Neural Engine through Public Core ML APIs:
+% An Experience Report and a Functional Audit.
+%
+% Build: see paper/README.md (make pdf; tectonic, BibTeX via natbib + unsrtnat).
+% Every 2025 recorded number in sections/*.tex carries a "% claim: <id>" comment that resolves in
+% data/claims.json; audit numbers carry "% source:", private milestones "% prov:".
+\documentclass[11pt,a4paper]{article}
+
+% ---------------------------------------------------------------- preamble
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xurl}
+% In the body, \path breaks only at the usual URL punctuation (/ . _ - and similar), not inside words as
+% xurl allows; the reference list below restores xurl's break-anywhere rule for long URLs.
+\let\xurlUrlBreaks\UrlBreaks
+\def\UrlBreaks{\do\.\do\@\do\\\do\/\do\!\do\_\do\|\do\;\do\>\do\]\do\)\do\,\do\?\do\&\do\'\do+\do\=\do\#\do\-}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{caption}
+\captionsetup[table]{position=top,skip=6pt}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,calc,backgrounds}
+\usepackage[hidelinks]{hyperref}
+
+% ---------------------------------------------------------------- layout
+\setlist{itemsep=2pt,topsep=4pt}
+% Many unbreakable \texttt identifiers: allow a little extra interword stretch instead of overfull lines.
+\setlength{\emergencystretch}{1.5em}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
+\setlength{\bibsep}{2pt plus 1pt}
+\hypersetup{
+  pdftitle={Context Buckets for LLM Decoding on the Apple Neural Engine through Public Core ML APIs:
+    An Experience Report and a Functional Audit},
+  pdfauthor={Ziqian Wang},
+  pdfkeywords={Apple Neural Engine; Core ML; on-device inference; large language models;
+    static-shape accelerators; reproducibility}
+}
+
+% ---------------------------------------------------------------- title page
+\title{Context Buckets for LLM Decoding on the Apple Neural Engine through Public Core~ML APIs:
+An Experience Report and a Functional Audit}
+% FLAG: the title said "with Dated Provenance" until round 2; restore it only once the scrubbed histories
+%       are deposited and citable (Section 6.2).
+% FLAG: ORCID and the affiliation's city are to be supplied by the author before submission; nothing is
+%       printed until then.
+\author{Ziqian Wang\\[2pt]
+  \normalsize VoilaTech K.K., Japan\\[2pt]
+  \normalsize Corresponding author: \href{mailto:ziqian.wang@voilatech.co.jp}{\texttt{ziqian.wang@voilatech.co.jp}}}
+\date{Preprint, 2026-12-14}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent The Apple Neural Engine (ANE) executes only statically shaped, half-precision graphs, a poor fit
+for decoding with a growing context. We report a design built in 2025 with public Core ML APIs on iOS 18
+and macOS 15 that requests the ANE for Qwen3 models. One stateful Core ML model
+per layer chunk serves several enumerated context lengths (``buckets''); prefill models take prompts of 64
+tokens or more, single-token decode models take generation steps and shorter prompts.
+The decoders only read the key-value cache, held in Core ML state; small writer models update it, and the
+runtime moves to a larger bucket without copying it. Most parts had public precedents (ANEMLL's converter,
+Apple's ANE conventions and 2024 stateful LLM example, coreml-llm-cli's cache-update model); by our
+private record, not yet deposited, the design was reached before the public multi-context LLM
+implementations for the ANE we found, all from 2026. No placement record exists for the final
+pipeline. The evidence comprises scrubbed, dated git histories, which
+show independent development, not priority; a ledger of 71 graded claims tracing each recorded
+number to its source; and the 2025 measurements as recorded, mostly single hand-typed
+readings. No new performance measurement was made. A 2026 functional audit (macOS 26.5.2, a tiny
+random-weight model, contexts up to 256) found that, with a corrected mask and an alternative cache
+writer, Core ML logits match a float32 reference within 0.18 (logits spanning about $\pm 6$), and exposed
+defects in the 2025 code. We release the code and ledger and compare the design with Apple's 2026 Core AI recipe.
+% source: data/claims.json (71 claims); converter/TESTED_VERSIONS.md 1, 3
+% claim: xcode-all-ops-prefer-ane
+\end{abstract}
+
+\noindent\textbf{Keywords:} Apple Neural Engine; Core ML; on-device inference; large language models;
+static-shape accelerators; reproducibility
+
+% ---------------------------------------------------------------- main text
+\input{sections/01-introduction.tex}
+\input{sections/02-background.tex}
+\input{sections/03-related.tex}
+\input{sections/04-design.tex}
+\input{sections/05-implementation.tex}
+\input{sections/06-methodology.tex}
+\input{sections/07-observations.tex}
+\input{sections/08-audit.tex}
+\input{sections/09-discussion.tex}
+\input{sections/10-conclusion.tex}
+% Supporting Information (S1--S5) is the separate document supplement.tex (make supplement).
+
+% ---------------------------------------------------------------- references
+% In the reference list only, let \texttt break at its explicit hyphens (long repository file names in
+% a few titles); \hyphenchar is a font-wide assignment, which is harmless at the end of the document.
+\renewcommand{\bibfont}{\small\raggedright\ttfamily\hyphenchar\font=`\-\relax\normalfont
+  \let\UrlBreaks\xurlUrlBreaks}
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\end{document}

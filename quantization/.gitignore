@@ -1,0 +1,13 @@
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+# palettized checkpoints and other weights never belong in the repository
+*.safetensors
+*.pt
+*.bin
+*.mlpackage
+*.mlmodelc
+.DS_Store
+.ipynb_checkpoints/

@@ -1,0 +1,53 @@
+cff-version: 1.2.0
+message: >-
+  If you use this software, please cite it using the metadata below. If you refer to
+  the design, the dated development record or the 2025 measurements, please cite the
+  paper given under preferred-citation.
+type: software
+title: >-
+  vectorspace-ane: variable-context transformer inference on the Apple Neural Engine
+  through Core ML (2025 research code)
+abstract: >-
+  Research code from a 2025 project that targeted the Apple Neural Engine with
+  decoder-only transformer language models through public Core ML APIs (iOS 18 /
+  macOS 15): a
+  PyTorch-to-Core ML converter producing several enumerated context lengths with
+  separate prefill and ext (single-token and short-prompt) models and a read-only Core ML state
+  key/value cache written by separate cache-writer models; a Swift runtime that drives
+  them; quantization experiments; an evidence ledger of the measurements recorded in
+  2025; and a dated provenance record of the development histories. Functionally
+  re-tested in December 2026 on a tiny random model. Not a production runtime.
+authors:
+  - given-names: Ziqian
+    family-names: Wang
+    email: ziqian.wang@voilatech.co.jp
+    affiliation: VoilaTech K.K.
+    country: JP
+repository-code: "https://github.com/voilatekku/vectorspace-ane"
+license: Apache-2.0
+version: 0.1.0
+keywords:
+  - Apple Neural Engine
+  - Core ML
+  - on-device inference
+  - large language models
+  - transformer
+  - KV cache
+  - palettization
+  - reproducibility
+preferred-citation:
+  type: article
+  status: preprint
+  doi: "10.5281/zenodo.25184046"
+  date-released: 2026-12-14
+  title: >-
+    Context Buckets for LLM Decoding on the Apple Neural Engine through Public Core ML
+    APIs: An Experience Report and a Functional Audit
+  authors:
+    - given-names: Ziqian
+      family-names: Wang
+      email: ziqian.wang@voilatech.co.jp
+      affiliation: VoilaTech K.K.
+      country: JP
+  repository-code: "https://github.com/voilatekku/vectorspace-ane"
+  license: Apache-2.0

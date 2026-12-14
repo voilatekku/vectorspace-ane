@@ -1,0 +1,2990 @@
+% references.bib -- bibliography database for the VectorSpace / Apple Neural Engine paper and release.
+%
+% Built on 2026-12-13 by merging the entries of five verification passes and adding
+% foundational references that were checked online the same day. The evidence for every
+% entry (what it supports, how it was verified, key merges, the do-not-cite list) is in
+% _internal/bib_verification.md of the repository.
+%
+% Toolchain. The file is written for classic BibTeX and was validated with
+%     tectonic + natbib + plainnat.bst    (tectonic's built-in BibTeX; zero warnings)
+% It also compiles with biblatex when the bibtex backend is selected
+% (\usepackage[backend=bibtex]{biblatex}). biblatex with biber cannot be used with this
+% tectonic installation because no biber executable is available.
+% Preamble needed by the paper:  \usepackage[T1]{fontenc}  \usepackage{natbib}  \usepackage{url}
+% (or hyperref). Notes and howpublished fields use \url{...}, \path{...} (both from the url
+% package) and \texttt{...}.
+%
+% Conventions.
+%  - Keys are lowercase ASCII, author/organisation + year + word.
+%  - Only entries verified online or in a local clone are active. Entries that were only
+%    partially verified are kept, commented out, in the last block of the file together
+%    with the reason; the at-sign of those entries is written "(at)" because BibTeX finds
+%    entries even behind a percent sign.
+%  - Capitalisation that must survive sentence-casing styles is protected with braces.
+%  - urldate is the access date (ISO). Because classic BibTeX styles ignore urldate, web
+%    sources without a DOI or arXiv identifier also carry "Accessed 2026-12-13" in the
+%    note field. With biblatex this shows the access date twice; delete one if needed.
+%  - arXiv preprints carry eprint/archivePrefix/primaryClass and the abs URL; the
+%    redundant 10.48550 DOIs are omitted. Published papers carry the publisher DOI.
+%  - BibTeX author-year styles (plainnat and relatives, also in numeric mode) label works
+%    with the same authors and year a, b, c, ... and break after z. The largest group here
+%    is Apple Inc. / 2026 (25 entries when the commented ones are counted). Do not add more
+%    than one further Apple Inc. / 2026 entry without checking that the file still compiles.
+%  - Many sources are repositories, issues, forum threads, vendor pages and blog posts.
+%    Performance figures in such sources are self-reported by their authors; none was
+%    reproduced. See the verification report before citing a number.
+
+
+% ============================================================================
+% Foundational references (models, methods, software) -- checked online 2026-12-13
+% ============================================================================
+
+@inproceedings{vaswani2017attention,
+  author        = {Vaswani, Ashish and Shazeer, Noam and Parmar, Niki and Uszkoreit, Jakob and Jones, Llion and Gomez, Aidan N. and Kaiser, {\L}ukasz and Polosukhin, Illia},
+  title         = {Attention Is All You Need},
+  booktitle     = {Advances in Neural Information Processing Systems},
+  volume        = {30},
+  publisher     = {Curran Associates, Inc.},
+  year          = {2017},
+  eprint        = {1706.03762},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/1706.03762},
+  urldate       = {2026-12-13}
+}
+
+@article{su2024roformer,
+  author        = {Su, Jianlin and Ahmed, Murtadha and Lu, Yu and Pan, Shengfeng and Bo, Wen and Liu, Yunfeng},
+  title         = {{RoFormer}: Enhanced Transformer with Rotary Position Embedding},
+  journal       = {Neurocomputing},
+  volume        = {568},
+  pages         = {127063},
+  publisher     = {Elsevier},
+  year          = {2024},
+  month         = feb,
+  doi           = {10.1016/j.neucom.2023.127063},
+  eprint        = {2104.09864},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2104.09864},
+  urldate       = {2026-12-13},
+  note          = {First posted to arXiv on 20 Apr 2021}
+}
+
+@inproceedings{zhang2019rmsnorm,
+  author        = {Zhang, Biao and Sennrich, Rico},
+  title         = {Root Mean Square Layer Normalization},
+  booktitle     = {Advances in Neural Information Processing Systems},
+  volume        = {32},
+  publisher     = {Curran Associates, Inc.},
+  year          = {2019},
+  eprint        = {1910.07467},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG},
+  url           = {https://arxiv.org/abs/1910.07467},
+  urldate       = {2026-12-13}
+}
+
+@inproceedings{ainslie2023gqa,
+  author        = {Ainslie, Joshua and Lee-Thorp, James and de Jong, Michiel and Zemlyanskiy, Yury and Lebr{\'o}n, Federico and Sanghai, Sumit},
+  title         = {{GQA}: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints},
+  booktitle     = {Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing},
+  pages         = {4895--4901},
+  address       = {Singapore},
+  publisher     = {Association for Computational Linguistics},
+  year          = {2023},
+  month         = dec,
+  doi           = {10.18653/v1/2023.emnlp-main.298},
+  eprint        = {2305.13245},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2305.13245},
+  urldate       = {2026-12-13}
+}
+
+@misc{yang2025qwen3,
+  author        = {Yang, An and Li, Anfeng and Yang, Baosong and Zhang, Beichen and Hui, Binyuan and others},
+  title         = {{Qwen3} Technical Report},
+  year          = {2025},
+  month         = may,
+  eprint        = {2505.09388},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2505.09388},
+  urldate       = {2026-12-13},
+  note          = {arXiv:2505.09388v1, 14 May 2025; 60 authors}
+}
+
+@misc{grattafiori2024llama3,
+  author        = {Grattafiori, Aaron and Dubey, Abhimanyu and Jauhri, Abhinav and Pandey, Abhinav and Kadian, Abhishek and others},
+  title         = {The {Llama} 3 Herd of Models},
+  year          = {2024},
+  month         = jul,
+  eprint        = {2407.21783},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.AI},
+  url           = {https://arxiv.org/abs/2407.21783},
+  urldate       = {2026-12-13},
+  note          = {arXiv:2407.21783v3 (v1 31 Jul 2024, v3 23 Nov 2024)}
+}
+
+@misc{gemmateam2025gemma3,
+  author        = {{Gemma Team} and Kamath, Aishwarya and Ferret, Johan and Pathak, Shreya and Vieillard, Nino and others},
+  title         = {{Gemma} 3 Technical Report},
+  year          = {2025},
+  month         = mar,
+  eprint        = {2503.19786},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2503.19786},
+  urldate       = {2026-12-13},
+  note          = {arXiv:2503.19786v1, 25 Mar 2025}
+}
+
+@misc{touvron2023llama2,
+  author        = {Touvron, Hugo and Martin, Louis and Stone, Kevin and Albert, Peter and Almahairi, Amjad and others},
+  title         = {{Llama} 2: Open Foundation and Fine-Tuned Chat Models},
+  year          = {2023},
+  month         = jul,
+  eprint        = {2307.09288},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2307.09288},
+  urldate       = {2026-12-13},
+  note          = {arXiv:2307.09288v2 (v1 18 Jul 2023, v2 19 Jul 2023)}
+}
+
+@inproceedings{leviathan2023speculative,
+  author        = {Leviathan, Yaniv and Kalman, Matan and Matias, Yossi},
+  title         = {Fast Inference from Transformers via Speculative Decoding},
+  booktitle     = {Proceedings of the 40th International Conference on Machine Learning},
+  series        = {Proceedings of Machine Learning Research},
+  volume        = {202},
+  pages         = {19274--19286},
+  publisher     = {PMLR},
+  year          = {2023},
+  month         = jul,
+  eprint        = {2211.17192},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG},
+  url           = {https://proceedings.mlr.press/v202/leviathan23a.html},
+  urldate       = {2026-12-13}
+}
+
+@misc{chen2023speculative,
+  author        = {Chen, Charlie and Borgeaud, Sebastian and Irving, Geoffrey and Lespiau, Jean-Baptiste and Sifre, Laurent and Jumper, John},
+  title         = {Accelerating Large Language Model Decoding with Speculative Sampling},
+  year          = {2023},
+  month         = feb,
+  eprint        = {2302.01318},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2302.01318},
+  urldate       = {2026-12-13},
+  note          = {arXiv:2302.01318v1, 2 Feb 2023}
+}
+
+@inproceedings{han2016deepcompression,
+  author        = {Han, Song and Mao, Huizi and Dally, William J.},
+  title         = {Deep Compression: Compressing Deep Neural Networks with Pruning, Trained Quantization and {Huffman} Coding},
+  booktitle     = {International Conference on Learning Representations ({ICLR})},
+  year          = {2016},
+  eprint        = {1510.00149},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV},
+  url           = {https://arxiv.org/abs/1510.00149},
+  urldate       = {2026-12-13},
+  note          = {Venue as stated in the arXiv comments (ICLR 2016, oral); arXiv v1 1 Oct 2015}
+}
+
+@misc{ba2016layernorm,
+  author        = {Ba, Jimmy Lei and Kiros, Jamie Ryan and Hinton, Geoffrey E.},
+  title         = {Layer Normalization},
+  year          = {2016},
+  month         = jul,
+  eprint        = {1607.06450},
+  archivePrefix = {arXiv},
+  primaryClass  = {stat.ML},
+  url           = {https://arxiv.org/abs/1607.06450},
+  urldate       = {2026-12-13},
+  note          = {arXiv:1607.06450v1, 21 Jul 2016}
+}
+
+@inproceedings{frantar2023gptq,
+  author        = {Frantar, Elias and Ashkboos, Saleh and Hoefler, Torsten and Alistarh, Dan},
+  title         = {{GPTQ}: Accurate Post-Training Quantization for Generative Pre-trained Transformers},
+  booktitle     = {International Conference on Learning Representations ({ICLR})},
+  year          = {2023},
+  eprint        = {2210.17323},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG},
+  url           = {https://arxiv.org/abs/2210.17323},
+  urldate       = {2026-12-13},
+  note          = {Venue as stated in the arXiv comments (ICLR 2023); arXiv v1 31 Oct 2022}
+}
+
+@inproceedings{kim2024squeezellm,
+  author        = {Kim, Sehoon and Hooper, Coleman and Gholami, Amir and Dong, Zhen and Li, Xiuyu and Shen, Sheng and Mahoney, Michael W. and Keutzer, Kurt},
+  title         = {{SqueezeLLM}: Dense-and-Sparse Quantization},
+  booktitle     = {Proceedings of the 41st International Conference on Machine Learning},
+  series        = {Proceedings of Machine Learning Research},
+  volume        = {235},
+  pages         = {23901--23923},
+  publisher     = {PMLR},
+  year          = {2024},
+  month         = jul,
+  eprint        = {2306.07629},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://proceedings.mlr.press/v235/kim24f.html},
+  urldate       = {2026-12-13}
+}
+
+@inproceedings{ashkboos2024quarot,
+  author        = {Ashkboos, Saleh and Mohtashami, Amirkeivan and Croci, Maximilian L. and Li, Bo and Cameron, Pashmina and Jaggi, Martin and Alistarh, Dan and Hoefler, Torsten and Hensman, James},
+  title         = {{QuaRot}: Outlier-Free 4-Bit Inference in Rotated {LLMs}},
+  booktitle     = {Advances in Neural Information Processing Systems},
+  volume        = {37},
+  pages         = {100213--100240},
+  publisher     = {Curran Associates, Inc.},
+  year          = {2024},
+  eprint        = {2404.00456},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG},
+  url           = {https://arxiv.org/abs/2404.00456},
+  urldate       = {2026-12-13}
+}
+
+@inproceedings{liu2025spinquant,
+  author        = {Liu, Zechun and Zhao, Changsheng and Fedorov, Igor and Soran, Bilge and Choudhary, Dhruv and Krishnamoorthi, Raghuraman and Chandra, Vikas and Tian, Yuandong and Blankevoort, Tijmen},
+  title         = {{SpinQuant}: {LLM} Quantization with Learned Rotations},
+  booktitle     = {International Conference on Learning Representations ({ICLR})},
+  year          = {2025},
+  eprint        = {2405.16406},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG},
+  url           = {https://arxiv.org/abs/2405.16406},
+  urldate       = {2026-12-13},
+  note          = {Venue as stated in the arXiv comments (ICLR 2025); arXiv v1 26 May 2024}
+}
+
+@misc{sanh2019distilbert,
+  author        = {Sanh, Victor and Debut, Lysandre and Chaumond, Julien and Wolf, Thomas},
+  title         = {{DistilBERT}, a distilled version of {BERT}: smaller, faster, cheaper and lighter},
+  year          = {2019},
+  month         = oct,
+  eprint        = {1910.01108},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/1910.01108},
+  urldate       = {2026-12-13},
+  note          = {arXiv:1910.01108v4 (v1 2 Oct 2019, v4 1 Mar 2020). 5th Workshop on Energy Efficient Machine Learning and Cognitive Computing, NeurIPS 2019 (per arXiv comments)}
+}
+
+@misc{jiang2023mistral,
+  author        = {Jiang, Albert Q. and Sablayrolles, Alexandre and Mensch, Arthur and Bamford, Chris and Chaplot, Devendra Singh and de las Casas, Diego and Bressand, Florian and Lengyel, Gianna and Lample, Guillaume and Saulnier, Lucile and Lavaud, L{\'e}lio Renard and Lachaux, Marie-Anne and Stock, Pierre and Le Scao, Teven and Lavril, Thibaut and Wang, Thomas and Lacroix, Timoth{\'e}e and El Sayed, William},
+  title         = {{Mistral} {7B}},
+  year          = {2023},
+  month         = oct,
+  eprint        = {2310.06825},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2310.06825},
+  urldate       = {2026-12-13},
+  note          = {arXiv:2310.06825v1, 10 Oct 2023}
+}
+
+@inproceedings{radford2023whisper,
+  author        = {Radford, Alec and Kim, Jong Wook and Xu, Tao and Brockman, Greg and McLeavey, Christine and Sutskever, Ilya},
+  title         = {Robust Speech Recognition via Large-Scale Weak Supervision},
+  booktitle     = {Proceedings of the 40th International Conference on Machine Learning},
+  series        = {Proceedings of Machine Learning Research},
+  volume        = {202},
+  pages         = {28492--28518},
+  publisher     = {PMLR},
+  year          = {2023},
+  month         = jul,
+  eprint        = {2212.04356},
+  archivePrefix = {arXiv},
+  primaryClass  = {eess.AS},
+  url           = {https://proceedings.mlr.press/v202/radford23a.html},
+  urldate       = {2026-12-13}
+}
+
+@inproceedings{kumar2023dac,
+  author        = {Kumar, Rithesh and Seetharaman, Prem and Luebs, Alejandro and Kumar, Ishaan and Kumar, Kundan},
+  title         = {High-Fidelity Audio Compression with Improved {RVQGAN}},
+  booktitle     = {Advances in Neural Information Processing Systems},
+  volume        = {36},
+  pages         = {27980--27993},
+  publisher     = {Curran Associates, Inc.},
+  year          = {2023},
+  eprint        = {2306.06546},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.SD},
+  url           = {https://arxiv.org/abs/2306.06546},
+  urldate       = {2026-12-13}
+}
+
+@inproceedings{paszke2019pytorch,
+  author        = {Paszke, Adam and Gross, Sam and Massa, Francisco and Lerer, Adam and Bradbury, James and Chanan, Gregory and Killeen, Trevor and Lin, Zeming and Gimelshein, Natalia and Antiga, Luca and Desmaison, Alban and K{\"o}pf, Andreas and Yang, Edward and DeVito, Zachary and Raison, Martin and Tejani, Alykhan and Chilamkurthy, Sasank and Steiner, Benoit and Fang, Lu and Bai, Junjie and Chintala, Soumith},
+  title         = {{PyTorch}: An Imperative Style, High-Performance Deep Learning Library},
+  booktitle     = {Advances in Neural Information Processing Systems},
+  volume        = {32},
+  publisher     = {Curran Associates, Inc.},
+  year          = {2019},
+  eprint        = {1912.01703},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG},
+  url           = {https://arxiv.org/abs/1912.01703},
+  urldate       = {2026-12-13}
+}
+
+@inproceedings{wolf2020transformers,
+  author    = {Wolf, Thomas and Debut, Lysandre and Sanh, Victor and Chaumond, Julien and Delangue, Clement and Moi, Anthony and Cistac, Pierric and Rault, Tim and Louf, Remi and Funtowicz, Morgan and Davison, Joe and Shleifer, Sam and von Platen, Patrick and Ma, Clara and Jernite, Yacine and Plu, Julien and Xu, Canwen and Le Scao, Teven and Gugger, Sylvain and Drame, Mariama and Lhoest, Quentin and Rush, Alexander},
+  title     = {Transformers: State-of-the-Art Natural Language Processing},
+  booktitle = {Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing: System Demonstrations},
+  pages     = {38--45},
+  address   = {Online},
+  publisher = {Association for Computational Linguistics},
+  year      = {2020},
+  month     = oct,
+  doi       = {10.18653/v1/2020.emnlp-demos.6},
+  url       = {https://aclanthology.org/2020.emnlp-demos.6/},
+  urldate   = {2026-12-13}
+}
+
+@misc{hannun2023mlx,
+  author       = {Hannun, Awni and Digani, Jagrit and Katharopoulos, Angelos and Collobert, Ronan},
+  title        = {{MLX}: Efficient and flexible machine learning on {Apple} silicon},
+  year         = {2023},
+  howpublished = {GitHub repository},
+  url          = {https://github.com/ml-explore/mlx},
+  urldate      = {2026-12-13},
+  note         = {Repository created 2023-11-28; MIT license. Accessed 2026-12-13}
+}
+
+@misc{apple2017coremltools,
+  author       = {{Apple Inc.}},
+  title        = {coremltools: {Core ML} Tools},
+  year         = {2017},
+  howpublished = {GitHub repository},
+  url          = {https://github.com/apple/coremltools},
+  urldate      = {2026-12-13},
+  note         = {Repository created 2017-06-30; BSD-3-Clause license. Accessed 2026-12-13}
+}
+
+@misc{coremltools2024statefulmodels,
+  author       = {{Apple Inc.}},
+  title        = {Stateful Models},
+  year         = {2024},
+  howpublished = {Guide to Core ML Tools (online documentation)},
+  url          = {https://apple.github.io/coremltools/docs-guides/source/stateful-models.html},
+  urldate      = {2026-12-13},
+  note         = {Accessed 2026-12-13}
+}
+
+@misc{coremltools2024palettization,
+  author       = {{Apple Inc.}},
+  title        = {Palettization Overview},
+  year         = {2024},
+  howpublished = {Guide to Core ML Tools (online documentation)},
+  url          = {https://apple.github.io/coremltools/docs-guides/source/opt-palettization-overview.html},
+  urldate      = {2026-12-13},
+  note         = {Accessed 2026-12-13}
+}
+
+@misc{coremltools2024palettizationalgos,
+  author       = {{Apple Inc.}},
+  title        = {Palettization Algorithms},
+  year         = {2024},
+  howpublished = {Guide to Core ML Tools (online documentation)},
+  url          = {https://apple.github.io/coremltools/docs-guides/source/opt-palettization-algos.html},
+  urldate      = {2026-12-13},
+  note         = {Accessed 2026-12-13}
+}
+
+@misc{coremltools2024multifunction,
+  author       = {{Apple Inc.}},
+  title        = {Multifunction Models},
+  year         = {2024},
+  howpublished = {Guide to Core ML Tools (online documentation)},
+  url          = {https://apple.github.io/coremltools/docs-guides/source/multifunction-models.html},
+  urldate      = {2026-12-13},
+  note         = {Accessed 2026-12-13}
+}
+
+@misc{apple2026mlstate,
+  author       = {{Apple Inc.}},
+  title        = {{MLState}: Handle to the state buffers},
+  year         = {2026},
+  howpublished = {Apple Developer Documentation, Core ML},
+  url          = {https://developer.apple.com/documentation/coreml/mlstate},
+  urldate      = {2026-12-13},
+  note         = {Availability iOS 18.0+, macOS 15.0+. Accessed 2026-12-13}
+}
+
+@misc{apple2026cpuandneuralengine,
+  author       = {{Apple Inc.}},
+  title        = {{MLComputeUnits.cpuAndNeuralEngine}},
+  year         = {2026},
+  howpublished = {Apple Developer Documentation, Core ML},
+  url          = {https://developer.apple.com/documentation/coreml/mlcomputeunits/cpuandneuralengine},
+  urldate      = {2026-12-13},
+  note         = {Availability iOS 16.0+, macOS 13.0+. Accessed 2026-12-13}
+}
+
+@misc{ggml2023llamacpp,
+  author       = {{ggml-org contributors}},
+  title        = {llama.cpp: {LLM} inference in {C/C++}},
+  year         = {2023},
+  howpublished = {GitHub repository},
+  url          = {https://github.com/ggml-org/llama.cpp},
+  urldate      = {2026-12-13},
+  note         = {Repository created 2023-03-10; MIT license. Accessed 2026-12-13}
+}
+
+@misc{outeai2024outetts,
+  author       = {{OuteAI}},
+  title        = {{OuteTTS}: Interface for {OuteTTS} models},
+  year         = {2024},
+  howpublished = {GitHub repository},
+  url          = {https://github.com/edwko/OuteTTS},
+  urldate      = {2026-12-13},
+  note         = {Repository created 2024-11-04; Apache-2.0 license. Accessed 2026-12-13}
+}
+
+
+% ============================================================================
+% ANEMLL and ANEMLL Forge (code repositories, release notes, issues, model cards)
+% ============================================================================
+
+@misc{anemll2025agentrules,
+  author       = {{ANEMLL Team}},
+  title        = {{ANEMLL} agent guidelines (agent.md): {ANE} modeling constraints},
+  year         = {2025},
+  month        = jun,
+  howpublished = {File \path{agent.md}, GitHub repository Anemll/Anemll},
+  url          = {https://github.com/Anemll/Anemll/blob/8d2791c5790f9945f574f81f56315fa2b5c6a4f1/agent.md},
+  urldate      = {2026-12-13},
+  note         = {File added 2025-06-03 (commit 411c507), last changed 2025-06-06 (commit b0a11f9); read at commit 8d2791c5790f. Accessed 2026-12-13}
+}
+
+@misc{anemll2025head16,
+  author       = {{ANEMLL Team}},
+  title        = {{ANEMLL}: {Qwen} conversion with multiple logits outputs (16-way {LM} head split)},
+  year         = {2025},
+  month        = jun,
+  howpublished = {GitHub repository Anemll/Anemll, commit 4c94439},
+  url          = {https://github.com/Anemll/Anemll/commit/4c944393033a62e3fa698f01b3fc7e0de351ec12},
+  urldate      = {2026-12-13},
+  note         = {Commit 4c944393033a, 2025-06-04. Accessed 2026-12-13}
+}
+
+@misc{anemll2025hfllama32ctx1024,
+  author       = {{ANEMLL}},
+  title        = {anemll/anemll-{LLAMA32}-{1B}-ctx1024 (model card)},
+  year         = {2025},
+  month        = feb,
+  howpublished = {Hugging Face model repository},
+  url          = {https://huggingface.co/anemll/anemll-LLAMA32-1B-ctx1024},
+  urldate      = {2026-12-13},
+  note         = {Created 2025-02-01, last modified 2025-02-05; revision a8edd3e48a82. Accessed 2026-12-13}
+}
+
+@misc{anemll2025issue27,
+  author       = {{alexchen4ai}},
+  title        = {Stateful Model can't run on {ANE}, {CPU} \& {GPU} are fine},
+  year         = {2025},
+  month        = jul,
+  howpublished = {GitHub issue \#27, Anemll/Anemll},
+  url          = {https://github.com/Anemll/Anemll/issues/27},
+  urldate      = {2026-12-13},
+  note         = {Opened 2025-07-10; closed as completed. Author given by GitHub username. Accessed 2026-12-13}
+}
+
+@misc{anemll2025issue28,
+  author       = {{bufudash}},
+  title        = {Expected behavior when processing files exceeding platform size limits ({1GB} {iOS}, {2GB} {macOS})?},
+  year         = {2025},
+  month        = jul,
+  howpublished = {GitHub issue \#28, Anemll/Anemll},
+  url          = {https://github.com/Anemll/Anemll/issues/28},
+  urldate      = {2026-12-13},
+  note         = {Opened 2025-07-11; open as of 2026-12-13. Author given by GitHub username. Accessed 2026-12-13}
+}
+
+@misc{anemll2025issue29,
+  author       = {{Artoria2e5}},
+  title        = {Possible benefit in palletization before conversion},
+  year         = {2025},
+  month        = jul,
+  howpublished = {GitHub issue \#29, Anemll/Anemll},
+  url          = {https://github.com/Anemll/Anemll/issues/29},
+  urldate      = {2026-12-13},
+  note         = {Opened 2025-07-24; open as of 2026-12-13. Author given by GitHub username. Accessed 2026-12-13}
+}
+
+@misc{anemll2025issue32,
+  author       = {{antont}},
+  title        = {{Qwen} tests hit: Error applying chat template: runtime(``Cannot call something that is not a function: got {UndefinedValue}'')},
+  year         = {2025},
+  month        = aug,
+  howpublished = {GitHub issue \#32, Anemll/Anemll},
+  url          = {https://github.com/Anemll/Anemll/issues/32},
+  urldate      = {2026-12-13},
+  note         = {Opened 2025-08-14; open as of 2026-12-13. Author given by GitHub username. Accessed 2026-12-13}
+}
+
+@misc{anemll2025issue33,
+  author       = {{DXXS}},
+  title        = {Performance: not at all great compared to similar mlx\_lm model chat},
+  year         = {2025},
+  month        = aug,
+  howpublished = {GitHub issue \#33, Anemll/Anemll},
+  url          = {https://github.com/Anemll/Anemll/issues/33},
+  urldate      = {2026-12-13},
+  note         = {Opened 2025-08-30; open as of 2026-12-13. Author given by GitHub username. Accessed 2026-12-13}
+}
+
+@misc{anemll2025issue35,
+  author       = {{reiley-kim}},
+  title        = {Improve {ANE} utilization for faster inference},
+  year         = {2025},
+  month        = sep,
+  howpublished = {GitHub issue \#35, Anemll/Anemll},
+  url          = {https://github.com/Anemll/Anemll/issues/35},
+  urldate      = {2026-12-13},
+  note         = {Opened 2025-09-12; open as of 2026-12-13. Author given by GitHub username. Accessed 2026-12-13}
+}
+
+@misc{anemll2025issue39,
+  author       = {{vvijayar}},
+  title        = {{M4} and {M5} {OS} 26.0.1 Error in chat loop},
+  year         = {2025},
+  month        = oct,
+  howpublished = {GitHub issue \#39, Anemll/Anemll},
+  url          = {https://github.com/Anemll/Anemll/issues/39},
+  urldate      = {2026-12-13},
+  note         = {Opened 2025-10-29; open as of 2026-12-13. Author given by GitHub username. Accessed 2026-12-13}
+}
+
+@misc{anemll2025repo,
+  author       = {{ANEMLL Team}},
+  title        = {{ANEMLL}: {Artificial Neural Engine Machine Learning Library}},
+  year         = {2025},
+  howpublished = {GitHub repository},
+  url          = {https://github.com/Anemll/Anemll},
+  urldate      = {2026-12-13},
+  note         = {First public commit 2025-02-08; version 0.3.5 (beta) released 2026-02-14; cited at commit 8d2791c5790f (2026-10-30). MIT license as stated in the README. Accessed 2026-12-13}
+}
+
+@misc{anemll2025v010,
+  author       = {{ANEMLL Team}},
+  title        = {{ANEMLL} v0.1.0-alpha: Initial implementation ({README} and source at first public commit)},
+  year         = {2025},
+  month        = feb,
+  howpublished = {GitHub repository Anemll/Anemll, commit e53105d},
+  url          = {https://github.com/Anemll/Anemll/tree/e53105d98664acff2e33121bb69e78c7ce647d40},
+  urldate      = {2026-12-13},
+  note         = {Commit e53105d98664, authored 2025-02-08; GitHub pre-release ``Alpha Release 0.1.0'' (tag v0.1.0-alpha) published 2025-02-09 UTC. Accessed 2026-12-13}
+}
+
+@misc{anemll2025v030swift,
+  author       = {{ANEMLL Team}},
+  title        = {{ANEMLL} 0.3.0: {Swift} inference runtime (merge 0.3.0 to main)},
+  year         = {2025},
+  month        = apr,
+  howpublished = {GitHub repository Anemll/Anemll, commit 3be03a1},
+  url          = {https://github.com/Anemll/Anemll/commit/3be03a1a7a0c6aaa835023b7c704d51cf517b559},
+  urldate      = {2026-12-13},
+  note         = {Commit 3be03a1a7a0c, 2025-04-11; tag v0.3.0-alpha 2025-04-12. Accessed 2026-12-13}
+}
+
+@misc{anemll2025v034,
+  author       = {{ANEMLL Team}},
+  title        = {{ANEMLL} 0.3.4-alpha release},
+  year         = {2025},
+  month        = jul,
+  howpublished = {GitHub repository Anemll/Anemll, tag 0.3.4-alpha},
+  url          = {https://github.com/Anemll/Anemll/tree/d927b0bb3c010efe0b6a7e5c2702c959c6dde108},
+  urldate      = {2026-12-13},
+  note         = {Commit d927b0bb3c01, 2025-07-07. Accessed 2026-12-13}
+}
+
+@misc{anemll2026fp16scaling,
+  author       = {{ANEMLL Team}},
+  title        = {{FP16} Scaling Guide ({ANEMLL} documentation)},
+  year         = {2026},
+  month        = feb,
+  howpublished = {File \path{docs/FP16_SCALING.md}, GitHub repository Anemll/Anemll},
+  url          = {https://github.com/Anemll/Anemll/blob/8d2791c5790f9945f574f81f56315fa2b5c6a4f1/docs/FP16_SCALING.md},
+  urldate      = {2026-12-13},
+  note         = {Added 2026-02-14 in commit f8f7df7db03e; read at commit 8d2791c. Accessed 2026-12-13}
+}
+
+@misc{anemll2026hfqwen4coreai,
+  author       = {{ANEMLL}},
+  title        = {anemll/{Qwen4-35B-A3B-CoreAI-ANE}: {Qwen4-35B-A3B} {CoreAI} {ANE} + {Metal} 4 Hybrid Weights ({Anemll} {Forge}) (model card)},
+  year         = {2026},
+  month        = dec,
+  howpublished = {Hugging Face model repository},
+  url          = {https://huggingface.co/anemll/Qwen4-35B-A3B-CoreAI-ANE},
+  urldate      = {2026-12-13},
+  note         = {Created 2026-12-09, last modified 2026-12-11; revision d3791c287839. Accessed 2026-12-13}
+}
+
+@misc{anemll2026hfvibethinker,
+  author       = {{ANEMLL}},
+  title        = {{ANEMLL} {VibeThinker} {1.5B} -- Variable Context State Transition Model (anemll/anemll-vibethinker-1.5b-state-transition)},
+  year         = {2026},
+  month        = feb,
+  howpublished = {Hugging Face model repository},
+  url          = {https://huggingface.co/anemll/anemll-vibethinker-1.5b-state-transition},
+  urldate      = {2026-12-13},
+  note         = {Created and last modified 2026-02-14; revision 7c5f8b2cc41c. Accessed 2026-12-13}
+}
+
+@misc{anemll2026issue58,
+  author       = {{kamisori-daijin}},
+  title        = {[Feature] Transfer to {CoreAI}},
+  year         = {2026},
+  month        = sep,
+  howpublished = {GitHub issue \#58, Anemll/Anemll},
+  url          = {https://github.com/Anemll/Anemll/issues/58},
+  urldate      = {2026-12-13},
+  note         = {Opened 2026-09-01; open as of 2026-12-13. Author given by GitHub username. Accessed 2026-12-13}
+}
+
+@misc{anemll2026issue60,
+  author       = {{Evankemp07}},
+  title        = {\texttt{-{}-argmax} returns fp16-rounded token indices on {ANE} (trailing squeeze on int32 indices runs on {ANE}) $\rightarrow$ garbled output},
+  year         = {2026},
+  month        = oct,
+  howpublished = {GitHub issue \#60, Anemll/Anemll},
+  url          = {https://github.com/Anemll/Anemll/issues/60},
+  urldate      = {2026-12-13},
+  note         = {Opened 2026-10-21; closed as completed. Author given by GitHub username. Accessed 2026-12-13}
+}
+
+@misc{anemll2026issue64,
+  author       = {{sevenTreePlum}},
+  title        = {The app crash in {iPhone} 18 {Pro} ({iOS} 27.2)},
+  year         = {2026},
+  month        = oct,
+  howpublished = {GitHub issue \#64, Anemll/Anemll},
+  url          = {https://github.com/Anemll/Anemll/issues/64},
+  urldate      = {2026-12-13},
+  note         = {Opened 2026-10-29; open as of 2026-12-13. Author given by GitHub username. Accessed 2026-12-13}
+}
+
+@misc{anemll2026pr50,
+  author       = {{bhctsntrk}},
+  title        = {feat: Add {Qwen3.5} ({DeltaNet}) architecture support},
+  year         = {2026},
+  month        = mar,
+  howpublished = {GitHub pull request \#50, Anemll/Anemll},
+  url          = {https://github.com/Anemll/Anemll/pull/50},
+  urldate      = {2026-12-13},
+  note         = {Opened 2026-03-18; closed without merge as of 2026-12-13. Author given by GitHub username. Accessed 2026-12-13}
+}
+
+@misc{anemll2026pr63,
+  author       = {{Evankemp07}},
+  title        = {Fix \texttt{-{}-argmax} token indices rounded to fp16 on {ANE}},
+  year         = {2026},
+  month        = oct,
+  howpublished = {GitHub pull request \#63, Anemll/Anemll},
+  url          = {https://github.com/Anemll/Anemll/pull/63},
+  urldate      = {2026-12-13},
+  note         = {Opened 2026-10-26; merged 2026-10-30 (merge commit 8d2791c5790f). Author given by GitHub username. Accessed 2026-12-13}
+}
+
+@misc{anemll2026releasenotes035,
+  author       = {{ANEMLL Team}},
+  title        = {{ANEMLL} 0.3.5 Beta Release Notes},
+  year         = {2026},
+  month        = feb,
+  howpublished = {File \path{docs/RELEASE_NOTES_0.3.5.md}, GitHub repository Anemll/Anemll},
+  url          = {https://github.com/Anemll/Anemll/blob/8d2791c5790f9945f574f81f56315fa2b5c6a4f1/docs/RELEASE_NOTES_0.3.5.md},
+  urldate      = {2026-12-13},
+  note         = {Released 2026-02-14 (commit f8f7df7db03e, tag 0.3.5\_beta at f4ad26d061dc); read at commit 8d2791c. Accessed 2026-12-13}
+}
+
+@misc{anemll2026roadmap,
+  author       = {{ANEMLL Team}},
+  title        = {{ANEMLL} Roadmap},
+  year         = {2026},
+  month        = feb,
+  howpublished = {File \path{Roadmap.MD}, GitHub repository Anemll/Anemll},
+  url          = {https://github.com/Anemll/Anemll/blob/8d2791c5790f9945f574f81f56315fa2b5c6a4f1/Roadmap.MD},
+  urldate      = {2026-12-13},
+  note         = {Last changed 2026-02-14 (commit f8f7df7db03e); read at commit 8d2791c. Accessed 2026-12-13}
+}
+
+@misc{anemll2026statetransitionexp,
+  author       = {{ANEMLL Team}},
+  title        = {State Transition Experiments},
+  year         = {2026},
+  month        = feb,
+  howpublished = {File \path{tests/dev/STATE_TRANSITION_EXPERIMENTS.md} (with \path{anemll/utils/state_transition.py}), GitHub repository Anemll/Anemll},
+  url          = {https://github.com/Anemll/Anemll/blob/8d2791c5790f9945f574f81f56315fa2b5c6a4f1/tests/dev/STATE_TRANSITION_EXPERIMENTS.md},
+  urldate      = {2026-12-13},
+  note         = {Added 2026-02-14 in commit f8f7df7db03e; read at commit 8d2791c. Accessed 2026-12-13}
+}
+
+@misc{anemll2026variablecontext,
+  author       = {{ANEMLL Team}},
+  title        = {Variable Context Inference ({ANEMLL} examples)},
+  year         = {2026},
+  month        = feb,
+  howpublished = {File \path{examples/VARIABLE_CONTEXT.md}, GitHub repository Anemll/Anemll},
+  url          = {https://github.com/Anemll/Anemll/blob/8d2791c5790f9945f574f81f56315fa2b5c6a4f1/examples/VARIABLE_CONTEXT.md},
+  urldate      = {2026-12-13},
+  note         = {Added 2026-02-14 in commit f8f7df7db03e (release 0.3.5); read at commit 8d2791c. Accessed 2026-12-13}
+}
+
+@misc{anemllforge2026compilemode,
+  author       = {{ANEMLL contributors}},
+  title        = {Spec: {ANE} bonded compile mode policy by {SoC} generation},
+  year         = {2026},
+  month        = oct,
+  howpublished = {File \path{docs/ANE_COMPILE_MODE_POLICY.md}, GitHub repository Anemll/anemll-forge},
+  url          = {https://github.com/Anemll/anemll-forge/blob/271d74358a936c9bbe73b565beeaa928abc08304/docs/ANE_COMPILE_MODE_POLICY.md},
+  urldate      = {2026-12-13},
+  note         = {Added 2026-10-04 (commit 4c1f82e285cc); read at commit 271d74358a93. Accessed 2026-12-13}
+}
+
+@misc{anemllforge2026coreaibuild,
+  author       = {{ANEMLL contributors}},
+  title        = {qwen38\_coreai\_build.py: {Core AI} build of the {Qwen3.8-27B} target},
+  year         = {2026},
+  month        = nov,
+  howpublished = {File \path{coreai/qwen38_coreai_build.py}, GitHub repository Anemll/anemll-forge},
+  url          = {https://github.com/Anemll/anemll-forge/blob/271d74358a936c9bbe73b565beeaa928abc08304/coreai/qwen38_coreai_build.py},
+  urldate      = {2026-12-13},
+  note         = {Added 2026-09-29, last changed 2026-11-16 (commit 84dc73354119); read at commit 271d74358a93. Accessed 2026-12-13}
+}
+
+@misc{anemllforge2026coreaiportnotes,
+  author       = {{ANEMLL contributors}},
+  title        = {{Core AI} port notes ({ANEMLL} {Forge} historical research notes)},
+  year         = {2026},
+  month        = sep,
+  howpublished = {File \path{COREAI_PORT_NOTES.md}, GitHub repository Anemll/anemll-forge},
+  url          = {https://github.com/Anemll/anemll-forge/blob/271d74358a936c9bbe73b565beeaa928abc08304/COREAI_PORT_NOTES.md},
+  urldate      = {2026-12-13},
+  note         = {Imported 2026-09-29 (commits 5cda63c, 117ded6); research entries dated 2026-09-26 to 2026-09-28; read at commit 271d74358a93. Accessed 2026-12-13}
+}
+
+@misc{anemllforge2026enumshapeprobe,
+  author       = {{ANEMLL contributors}},
+  title        = {enum\_shape\_share\_probe.py: Can one {Core ML} function with enumerated input shapes serve several shapes on the {ANE} with one resident copy of the weights?},
+  year         = {2026},
+  month        = sep,
+  howpublished = {File \path{scripts/enum_shape_share_probe.py}, GitHub repository Anemll/anemll-forge},
+  url          = {https://github.com/Anemll/anemll-forge/blob/271d74358a936c9bbe73b565beeaa928abc08304/scripts/enum_shape_share_probe.py},
+  urldate      = {2026-12-13},
+  note         = {Added 2026-09-29 in commit 5cda63cc54b8, unchanged since; read at commit 271d74358a93. Accessed 2026-12-13}
+}
+
+@misc{anemllforge2026firstcommit,
+  author       = {{ANEMLL contributors}},
+  title        = {{ANEMLL} {Forge}: Prepare initial private {Qwen} {ANE} source port and research archive (first commit)},
+  year         = {2026},
+  month        = sep,
+  howpublished = {GitHub repository Anemll/anemll-forge, commit 5cda63c},
+  url          = {https://github.com/Anemll/anemll-forge/commit/5cda63cc54b84c9a8744941bab0a63162880b92d},
+  urldate      = {2026-12-13},
+  note         = {Commit 5cda63cc54b8, 2026-09-29. Accessed 2026-12-13}
+}
+
+@misc{anemllforge2026forkadoption,
+  author       = {{ANEMLL contributors}},
+  title        = {Release server: host-side speedups (ideas: {Greg} {Martin}'s anemll-forge-speedup)},
+  year         = {2026},
+  month        = nov,
+  howpublished = {GitHub repository Anemll/anemll-forge, commit 776048c},
+  url          = {https://github.com/Anemll/anemll-forge/commit/776048c6b8b01fc25452b2d3de5512af8bc2cd9a},
+  urldate      = {2026-12-13},
+  note         = {Commit 776048c6b8b0, 2026-11-16. Accessed 2026-12-13}
+}
+
+@misc{anemllforge2026hf192k,
+  author       = {{ANEMLL}},
+  title        = {anemll/anemll-forge-qwen3.8-{27B}-{192K}: {ANEMLL} {Forge} {Qwen3.8-27B} for {ANE}, release 0.2.1, {192K} context (model card)},
+  year         = {2026},
+  month        = oct,
+  howpublished = {Hugging Face model repository},
+  url          = {https://huggingface.co/anemll/anemll-forge-qwen3.8-27B-192K},
+  urldate      = {2026-12-13},
+  note         = {Created 2026-10-19, last modified 2026-10-20; revision f60450aa4050. Accessed 2026-12-13}
+}
+
+@misc{anemllforge2026hfbonsai,
+  author       = {{ANEMLL}},
+  title        = {anemll/anemll-forge-bonsai-2.5-{27B}-{64K} (Pure-{ANE} {32K} / {48K} / {64K}) (model card)},
+  year         = {2026},
+  month        = dec,
+  howpublished = {Hugging Face model repository},
+  url          = {https://huggingface.co/anemll/anemll-forge-bonsai-2.5-27B-64K},
+  urldate      = {2026-12-13},
+  note         = {Created 2026-12-01, last modified 2026-12-03; revision 0ba1a7d164e8. Accessed 2026-12-13}
+}
+
+@misc{anemllforge2026hfqwen38,
+  author       = {{ANEMLL}},
+  title        = {anemll/anemll-forge-qwen3.8-{27B}: {ANEMLL} {Forge} {Qwen3.8-27B} for {ANE} (model card, release 0.2)},
+  year         = {2026},
+  month        = oct,
+  howpublished = {Hugging Face model repository},
+  url          = {https://huggingface.co/anemll/anemll-forge-qwen3.8-27B},
+  urldate      = {2026-12-13},
+  note         = {Created 2026-09-29, last modified 2026-10-10; revision 440f4e366b43. Card text identical to release/huggingface/README.md in Anemll/anemll-forge at commit 271d74358a93. Accessed 2026-12-13}
+}
+
+@misc{anemllforge2026hwxmlir,
+  author       = {{ANEMLL contributors}},
+  title        = {What the {ANE} compiler made: {HWX} and {MLIR} analysis for 8-bit and fused graphs},
+  year         = {2026},
+  month        = oct,
+  howpublished = {File \path{docs/ANE_HWX_MLIR_ANALYSIS.md}, GitHub repository Anemll/anemll-forge},
+  url          = {https://github.com/Anemll/anemll-forge/blob/271d74358a936c9bbe73b565beeaa928abc08304/docs/ANE_HWX_MLIR_ANALYSIS.md},
+  urldate      = {2026-12-13},
+  note         = {Added 2026-10-05 (commit 2eefeab), last changed 2026-10-06; read at commit 271d74358a93. Accessed 2026-12-13}
+}
+
+@misc{anemllforge2026kvcachev8,
+  author       = {{ANEMLL contributors}},
+  title        = {Experimental {V8} {KV} cache ({ANEMLL} {Forge})},
+  year         = {2026},
+  month        = oct,
+  howpublished = {File \path{docs/KV_CACHE_V8.md}, GitHub repository Anemll/anemll-forge},
+  url          = {https://github.com/Anemll/anemll-forge/blob/271d74358a936c9bbe73b565beeaa928abc08304/docs/KV_CACHE_V8.md},
+  urldate      = {2026-12-13},
+  note         = {Added 2026-10-02 (commit f8b15b90866f), last changed 2026-10-04; read at commit 271d74358a93. Accessed 2026-12-13}
+}
+
+@misc{anemllforge2026kvseg,
+  author       = {{ANEMLL contributors}},
+  title        = {Segmented {KV8} history ({KV\_SEG}): builder, bridge view, runtime},
+  year         = {2026},
+  month        = nov,
+  howpublished = {GitHub repository Anemll/anemll-forge, commit 84dc733},
+  url          = {https://github.com/Anemll/anemll-forge/commit/84dc733541198220df8ec0e6f98181064fb9bc78},
+  urldate      = {2026-12-13},
+  note         = {Commit 84dc73354119, 2026-11-16. Accessed 2026-12-13}
+}
+
+@misc{anemllforge2026m5validation,
+  author       = {{ANEMLL contributors}},
+  title        = {Release 0.2 validation on {Apple} {M5} -- 2026-10-10},
+  year         = {2026},
+  month        = oct,
+  howpublished = {File \path{docs/VALIDATION_M5_RELEASE_0_2.md}, GitHub repository Anemll/anemll-forge},
+  url          = {https://github.com/Anemll/anemll-forge/blob/271d74358a936c9bbe73b565beeaa928abc08304/docs/VALIDATION_M5_RELEASE_0_2.md},
+  urldate      = {2026-12-13},
+  note         = {Added 2026-10-10 (commit 6c572a8); read at commit 271d74358a93. Accessed 2026-12-13}
+}
+
+@misc{anemllforge2026m6compute,
+  author       = {{ANEMLL contributors}},
+  title        = {{M6} {ANE} compute acceleration: {DeltaNet} core and attention tiles},
+  year         = {2026},
+  month        = oct,
+  howpublished = {File \path{docs/research/M6_COMPUTE_ACCELERATION_2026-10-03.md}, GitHub repository Anemll/anemll-forge},
+  url          = {https://github.com/Anemll/anemll-forge/blob/271d74358a936c9bbe73b565beeaa928abc08304/docs/research/M6_COMPUTE_ACCELERATION_2026-10-03.md},
+  urldate      = {2026-12-13},
+  note         = {Added 2026-10-04 (commit a4eaa2b), last changed 2026-10-06; read at commit 271d74358a93. Accessed 2026-12-13}
+}
+
+@misc{anemllforge2026multifunctionmemory,
+  author       = {{ANEMLL contributors}},
+  title        = {Feedback: {ANE} multifunction memory ({Core ML} wires one weight copy per function; {Core AI} entry points share one)},
+  year         = {2026},
+  month        = sep,
+  howpublished = {File \path{FEEDBACK_ANE_MULTIFUNCTION_MEMORY.md}, GitHub repository Anemll/anemll-forge},
+  url          = {https://github.com/Anemll/anemll-forge/blob/271d74358a936c9bbe73b565beeaa928abc08304/FEEDBACK_ANE_MULTIFUNCTION_MEMORY.md},
+  urldate      = {2026-12-13},
+  note         = {Imported 2026-09-29 (commits 5cda63c, 117ded6); measurements dated 2026-09-26; read at commit 271d74358a93. Accessed 2026-12-13}
+}
+
+@misc{anemllforge2026quantization,
+  author       = {{ANEMLL contributors}},
+  title        = {Quantization of {ANEMLL} {Forge} {Qwen3.8-27B}},
+  year         = {2026},
+  month        = oct,
+  howpublished = {File \path{docs/QUANTIZATION.md}, GitHub repository Anemll/anemll-forge},
+  url          = {https://github.com/Anemll/anemll-forge/blob/271d74358a936c9bbe73b565beeaa928abc08304/docs/QUANTIZATION.md},
+  urldate      = {2026-12-13},
+  note         = {Added 2026-09-29, last changed 2026-10-13 (commit 4adbde2); read at commit 271d74358a93. Accessed 2026-12-13}
+}
+
+@misc{anemllforge2026releasenotes021,
+  author       = {{ANEMLL contributors}},
+  title        = {Release 0.2.1: {192K} context and memory optimizations},
+  year         = {2026},
+  month        = oct,
+  howpublished = {File \path{docs/RELEASE_NOTES_v0.2.1.md}, GitHub repository Anemll/anemll-forge},
+  url          = {https://github.com/Anemll/anemll-forge/blob/271d74358a936c9bbe73b565beeaa928abc08304/docs/RELEASE_NOTES_v0.2.1.md},
+  urldate      = {2026-12-13},
+  note         = {Added 2026-10-19 (commit c7db85b9079b); read at commit 271d74358a93. Accessed 2026-12-13}
+}
+
+@misc{anemllforge2026releasenotes03,
+  author       = {{ANEMLL contributors}},
+  title        = {Release 0.3: the {Super} {Adapter} ({Forge} {C1}), {ANE} + {GPU} and two-{Mac} {TP2}},
+  year         = {2026},
+  month        = nov,
+  howpublished = {File \path{docs/RELEASE_NOTES_v0.3.md}, GitHub repository Anemll/anemll-forge},
+  url          = {https://github.com/Anemll/anemll-forge/blob/271d74358a936c9bbe73b565beeaa928abc08304/docs/RELEASE_NOTES_v0.3.md},
+  urldate      = {2026-12-13},
+  note         = {Added 2026-11-30 (commit c46686158278); read at commit 271d74358a93. Accessed 2026-12-13}
+}
+
+@misc{anemllforge2026repo,
+  author       = {{ANEMLL contributors}},
+  title        = {{ANEMLL} {Forge}: inference of large dense language models on the {M6} {Apple} {Neural} {Engine}},
+  year         = {2026},
+  howpublished = {GitHub repository},
+  url          = {https://github.com/Anemll/anemll-forge},
+  urldate      = {2026-12-13},
+  note         = {First commit 2026-09-29; cited at main commit 271d74358a93 (2026-12-03). MIT license for code. Accessed 2026-12-13}
+}
+
+@misc{anemllforge2026sessionlessons,
+  author       = {{ANEMLL contributors}},
+  title        = {Lessons recovered from the {CoreML}-fp8 research session},
+  year         = {2026},
+  month        = oct,
+  howpublished = {File \path{docs/SESSION_LESSONS.md}, GitHub repository Anemll/anemll-forge},
+  url          = {https://github.com/Anemll/anemll-forge/blob/271d74358a936c9bbe73b565beeaa928abc08304/docs/SESSION_LESSONS.md},
+  urldate      = {2026-12-13},
+  note         = {Added 2026-09-29, last changed 2026-10-04 (commit 4c1f82e); read at commit 271d74358a93. Accessed 2026-12-13}
+}
+
+@misc{anemllforge2026specdecoding,
+  author       = {{ANEMLL contributors}},
+  title        = {{DFlash2}: the fast {Core AI} release path},
+  year         = {2026},
+  month        = oct,
+  howpublished = {File \path{docs/SPECULATIVE_DECODING.md}, GitHub repository Anemll/anemll-forge},
+  url          = {https://github.com/Anemll/anemll-forge/blob/271d74358a936c9bbe73b565beeaa928abc08304/docs/SPECULATIVE_DECODING.md},
+  urldate      = {2026-12-13},
+  note         = {Added 2026-09-29, last changed 2026-10-04 (commit a4eaa2b); read at commit 271d74358a93. Accessed 2026-12-13}
+}
+
+@misc{anemllforge2026sweep192k,
+  author       = {{ANEMLL contributors}},
+  title        = {Release 0.2 at {192K} on the {M6}: prefill and decode by context and content type (18 {Oct} 2026)},
+  year         = {2026},
+  month        = oct,
+  howpublished = {File \path{docs/research/V02_192K_SWEEP_2026-10-18.md}, GitHub repository Anemll/anemll-forge},
+  url          = {https://github.com/Anemll/anemll-forge/blob/271d74358a936c9bbe73b565beeaa928abc08304/docs/research/V02_192K_SWEEP_2026-10-18.md},
+  urldate      = {2026-12-13},
+  note         = {Added 2026-10-19 (commit 9fd2380); read at commit 271d74358a93. Accessed 2026-12-13}
+}
+
+@misc{anemllforge2026techniques,
+  author       = {{ANEMLL contributors}},
+  title        = {Techniques and limitations ({ANEMLL} {Forge})},
+  year         = {2026},
+  month        = oct,
+  howpublished = {File \path{docs/TECHNIQUES.md}, GitHub repository Anemll/anemll-forge},
+  url          = {https://github.com/Anemll/anemll-forge/blob/271d74358a936c9bbe73b565beeaa928abc08304/docs/TECHNIQUES.md},
+  urldate      = {2026-12-13},
+  note         = {Added 2026-09-29, last changed 2026-10-04 (commit a4eaa2b); read at commit 271d74358a93. Accessed 2026-12-13}
+}
+
+@misc{anemllforge2026todo,
+  author       = {{ANEMLL contributors}},
+  title        = {{ANEMLL} {Forge} {TODO} (open research items)},
+  year         = {2026},
+  month        = oct,
+  howpublished = {File \path{TODO.md}, GitHub repository Anemll/anemll-forge},
+  url          = {https://github.com/Anemll/anemll-forge/blob/271d74358a936c9bbe73b565beeaa928abc08304/TODO.md},
+  urldate      = {2026-12-13},
+  note         = {Added 2026-10-04 (commit a3c1401), last changed 2026-10-06 (commit e671153); read at commit 271d74358a93. Accessed 2026-12-13}
+}
+
+@misc{anemllforge2026vectorlut,
+  author       = {{ANEMLL contributors}},
+  title        = {Vector {LUT} notes ({ANEMLL} {Forge} historical research notes)},
+  year         = {2026},
+  month        = sep,
+  howpublished = {File \path{docs/history/VECTOR_LUT_README.md}, GitHub repository Anemll/anemll-forge},
+  url          = {https://github.com/Anemll/anemll-forge/blob/271d74358a936c9bbe73b565beeaa928abc08304/docs/history/VECTOR_LUT_README.md},
+  urldate      = {2026-12-13},
+  note         = {Imported 2026-09-29 (commits 5cda63c, 117ded6); read at commit 271d74358a93. Accessed 2026-12-13}
+}
+
+@misc{insiderllm2026ane,
+  author       = {{InsiderLLM}},
+  title        = {{Apple Neural Engine} for {LLM} Inference: What Actually Works},
+  year         = {2026},
+  month        = mar,
+  howpublished = {InsiderLLM guide (web page)},
+  url          = {https://insiderllm.com/guides/apple-neural-engine-llm-inference/},
+  urldate      = {2026-12-13},
+  note         = {Dated 2026-03-05; no personal author given. Accessed 2026-12-13}
+}
+
+@misc{martin2026forgespeedup,
+  author       = {Martin, Greg},
+  title        = {anemll-forge-speedup: runtime fork of {ANEMLL} {Forge} (prompt-lookup drafts, head-free prefill blocks, faster host decode path)},
+  year         = {2026},
+  month        = nov,
+  howpublished = {GitHub repository (fork of Anemll/anemll-forge)},
+  url          = {https://github.com/gregcmartin/anemll-forge-speedup},
+  urldate      = {2026-12-13},
+  note         = {Cited at commit 1c0cef57dba6 (2026-11-08); benchmark dated 8 November 2026. MIT license (inherited). Accessed 2026-12-13}
+}
+
+@misc{martin2026forgespeedupcommit,
+  author       = {Martin, Greg},
+  title        = {Decode/prefill speedups: prompt-lookup drafts, head-free prefill blocks, faster host path},
+  year         = {2026},
+  month        = nov,
+  howpublished = {GitHub repository gregcmartin/anemll-forge-speedup, commit 8410a33},
+  url          = {https://github.com/gregcmartin/anemll-forge-speedup/commit/8410a33b17cede3f75192a0e7b0de33464b78d25},
+  urldate      = {2026-12-13},
+  note         = {Commit 8410a33b17ce, 2026-11-08. Accessed 2026-12-13}
+}
+
+
+% ============================================================================
+% Other Neural Engine runtimes, prior art and community sources
+% ============================================================================
+
+@misc{allbilly2026mlxanesd,
+  author       = {{allbilly}},
+  title        = {mlx-ane-sd: Speculative decoding research on {Apple Silicon}},
+  year         = {2026},
+  howpublished = {GitHub repository},
+  url          = {https://github.com/allbilly/mlx-ane-sd},
+  urldate      = {2026-12-13},
+  note         = {Commit 0d6fba6bf59d (2026-10-07). No license file. Accessed 2026-12-13}
+}
+
+@misc{apple2022anetransformers,
+  author       = {{Apple Inc.}},
+  title        = {Deploying Transformers on the {Apple Neural Engine}},
+  year         = {2022},
+  month        = jun,
+  howpublished = {Apple Machine Learning Research},
+  url          = {https://machinelearning.apple.com/research/neural-engine-transformers},
+  urldate      = {2026-12-13},
+  note         = {Published 6 June 2022. Accessed 2026-12-13}
+}
+
+@misc{apple2022mlanetransformers,
+  author       = {{Apple Inc.}},
+  title        = {ml-ane-transformers: Reference implementation of the Transformer architecture optimized for {Apple Neural Engine} ({ANE})},
+  year         = {2022},
+  howpublished = {GitHub repository},
+  url          = {https://github.com/apple-aiml-research/ml-ane-transformers},
+  urldate      = {2026-12-13},
+  note         = {Formerly \url{https://github.com/apple/ml-ane-transformers} (redirects). First commit f5985ac277c1 (2022-06-06); commit read 590eb3591362. Apple sample-code license (LICENSE.md). Accessed 2026-12-13}
+}
+
+@misc{apple2022mlstablediffusion,
+  author       = {{Apple Inc.}},
+  title        = {ml-stable-diffusion: {Stable Diffusion} with {Core ML} on {Apple Silicon}},
+  year         = {2022},
+  howpublished = {GitHub repository},
+  url          = {https://github.com/apple-aiml-research/ml-stable-diffusion},
+  urldate      = {2026-12-13},
+  note         = {Formerly \url{https://github.com/apple/ml-stable-diffusion} (redirects). Commit read ea2805dc1945. MIT license. Accessed 2026-12-13}
+}
+
+@misc{apple2024llamacoreml,
+  author       = {{Apple Inc.}},
+  title        = {On Device {Llama} 3.1 with {Core ML}},
+  year         = {2024},
+  month        = nov,
+  howpublished = {Apple Machine Learning Research},
+  url          = {https://machinelearning.apple.com/research/core-ml-on-device-llama},
+  urldate      = {2026-12-13},
+  note         = {Published 1 November 2024. Accessed 2026-12-13}
+}
+
+@misc{apple2026coreaimodels,
+  author       = {{Apple Inc.}},
+  title        = {coreai-models: Model export recipes, {Python} primitives, and {Swift} runtime utilities for on-device {AI}},
+  year         = {2026},
+  howpublished = {GitHub repository},
+  url          = {https://github.com/apple/coreai-models},
+  urldate      = {2026-12-13},
+  note         = {Initial commit b1cb71b8522d (2026-06-08); cited at commit 505a54a4f578 (2026-12-11). BSD-3-Clause license. Parts of the repository were contributed by external developers. Accessed 2026-12-13}
+}
+
+@misc{argmax2024whisperkit,
+  author       = {{Argmax, Inc.}},
+  title        = {Argmax {OSS}: On-device Speech {AI} with {WhisperKit}, {SpeakerKit} and {TTSKit}},
+  year         = {2024},
+  howpublished = {GitHub repository},
+  url          = {https://github.com/argmaxinc/argmax-oss-swift},
+  urldate      = {2026-12-13},
+  note         = {Formerly \url{https://github.com/argmaxinc/WhisperKit} (redirects). TTSKit added in commit d447d30 (2026-03-02); commit read 10a0d01ba42b (2026-12-11). MIT license. Accessed 2026-12-13}
+}
+
+@misc{argmax2024whisperkittools,
+  author       = {{Argmax, Inc.}},
+  title        = {whisperkittools: {Python} tools for {WhisperKit}: Model conversion, optimization and evaluation},
+  year         = {2024},
+  howpublished = {GitHub repository},
+  url          = {https://github.com/argmaxinc/whisperkittools},
+  urldate      = {2026-12-13},
+  note         = {Initial commit 585373864cef (2024-01-29); commit read 84f77a83c8f5 (2026-02-20). MIT license. Accessed 2026-12-13}
+}
+
+@misc{atomgradient2026disaggregated,
+  author       = {{AtomGradient}},
+  title        = {Disaggregated {LLM} Inference on {Apple Silicon}: {CoreML} and {ANE} Private {API} Prefill + {MLX} {GPU} Decode},
+  year         = {2026},
+  howpublished = {Self-published technical report, GitHub Pages},
+  url          = {https://atomgradient.github.io/hybrid-ane-mlx-bench/paper.pdf},
+  urldate      = {2026-12-13},
+  note         = {Companion repository \url{https://github.com/AtomGradient/hybrid-ane-mlx-bench} (HEAD c43e55d8f9be on 2026-12-13). Accessed 2026-12-13}
+}
+
+@misc{bhendawade2025mirror,
+  author        = {Bhendawade, Nikhil and Nishu, Kumari and Kundu, Arnav and Bartels, Chris and Cho, Minsik and Belousova, Irina},
+  title         = {Mirror Speculative Decoding: Breaking the Serial Barrier in {LLM} Inference},
+  year          = {2025},
+  month         = oct,
+  eprint        = {2510.13161},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2510.13161},
+  urldate       = {2026-12-13},
+  note          = {arXiv:2510.13161v2 (v1 15 Oct 2025, v2 11 Dec 2025)}
+}
+
+@article{bryngelson2026aneforge,
+  author        = {Bryngelson, Spencer H.},
+  title         = {{ANEForge}: {Python} for direct computation on the {Apple Neural Engine}},
+  journal       = {Software: Practice and Experience},
+  publisher     = {Wiley},
+  year          = {2026},
+  month         = oct,
+  doi           = {10.1002/spe.70124},
+  eprint        = {2606.17090},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.PL},
+  url           = {https://arxiv.org/abs/2606.17090},
+  urldate       = {2026-12-13},
+  note          = {Online first (no volume, issue or pages assigned at time of access); arXiv:2606.17090v2 (v1 12 Jun 2026, v2 15 Oct 2026). Code: \url{https://github.com/sbryngelson/ANEForge}}
+}
+
+@misc{cuenca2024mistral,
+  author       = {Cuenca, Pedro and Fleetwood, Christopher and Srivastav, Vaibhav and Sanseviero, Omar},
+  title        = {{WWDC} 24: Running {Mistral} {7B} with {Core ML}},
+  year         = {2024},
+  month        = jul,
+  howpublished = {Hugging Face blog},
+  url          = {https://huggingface.co/blog/mistral-coreml},
+  urldate      = {2026-12-13},
+  note         = {Published 22 July 2024. Accessed 2026-12-13}
+}
+
+@misc{executorch2025staticllama,
+  author       = {{ExecuTorch contributors}},
+  title        = {{ANE}-friendly static llama},
+  year         = {2025},
+  month        = feb,
+  howpublished = {Pull request \#8436, pytorch/executorch, GitHub},
+  url          = {https://github.com/pytorch/executorch/pull/8436},
+  urldate      = {2026-12-13},
+  note         = {Opened 2025-02-13 by GitHub user metascroy, merged 2025-02-22; adds examples/apple/coreml/llama/. Accessed 2026-12-13}
+}
+
+@misc{executorch2026coremlpartitioner,
+  author       = {{ExecuTorch contributors}},
+  title        = {{Core ML} Backend: Partitioner {API}},
+  year         = {2026},
+  howpublished = {ExecuTorch 1.6 documentation},
+  url          = {https://docs.pytorch.org/executorch/1.6/backends/coreml/coreml-partitioner.html},
+  urldate      = {2026-12-13},
+  note         = {The same text was served at the /stable/ path (ExecuTorch 1.5 documentation) on the access date. Accessed 2026-12-13}
+}
+
+@misc{executorch2026multifunction,
+  author       = {{ExecuTorch contributors}},
+  title        = {Add prefill/decode multifunction support in {ET}},
+  year         = {2026},
+  month        = jan,
+  howpublished = {Pull request \#16791 (landing of \#16552), pytorch/executorch, GitHub},
+  url          = {https://github.com/pytorch/executorch/pull/16791},
+  urldate      = {2026-12-13},
+  note         = {Proposed as \#16552 on 2026-01-13 by GitHub user metascroy (closed 2026-01-23, ``Landed as \#16791''); merged 2026-01-22 as commit 8ab593b7db34. Accessed 2026-12-13}
+}
+
+@misc{fluidinference2025fluidaudio,
+  author       = {{FluidInference Team}},
+  title        = {{FluidAudio}: Local Speaker Diarization, {ASR}, and {VAD} for {Apple} Platforms},
+  year         = {2025},
+  howpublished = {GitHub repository},
+  url          = {https://github.com/FluidInference/FluidAudio},
+  urldate      = {2026-12-13},
+  note         = {Commit e2097ea7cca9 (2026-12-12, one commit after tag v0.18.7); Documentation/TTS/KokoroAne.md and PocketTTS.md. Apache-2.0 license. Accessed 2026-12-13}
+}
+
+@misc{fluidinference2025mobius,
+  author       = {{Fluid Inference}},
+  title        = {m{\"o}bius: Your models on any {xPU}},
+  year         = {2025},
+  howpublished = {GitHub repository},
+  url          = {https://github.com/FluidInference/mobius},
+  urldate      = {2026-12-13},
+  note         = {Commit 1582afa3e67e (2026-11-30); models/tts/kokoro/coreml/README.md. Apache-2.0 license. Accessed 2026-12-13}
+}
+
+@misc{huggingface2022exporters,
+  author       = {{Hugging Face}},
+  title        = {exporters: Export {Hugging Face} models to {Core ML} and {TensorFlow Lite}},
+  year         = {2022},
+  howpublished = {GitHub repository},
+  url          = {https://github.com/huggingface/exporters},
+  urldate      = {2026-12-13},
+  note         = {Commit 7a545974275c (2023-11-22). Apache-2.0 license. Accessed 2026-12-13}
+}
+
+@misc{huggingface2025swifttransformers,
+  author       = {{Hugging Face}},
+  title        = {swift-transformers: {Swift} Package to implement a transformers-like {API} in {Swift}},
+  year         = {2025},
+  howpublished = {GitHub repository},
+  url          = {https://github.com/huggingface/swift-transformers},
+  urldate      = {2026-12-13},
+  note         = {Stateful KV-cache language model added in commit c130706 ``Stateful cache, MLTensor (\#257)'' (2025-09-25); commit read bd29696aa427. Apache-2.0 license. Accessed 2026-12-13}
+}
+
+@misc{kumaresan2026orion,
+  author        = {Kumaresan, Ramchand},
+  title         = {Orion: Characterizing and Programming {Apple's} {Neural Engine} for {LLM} Training and Inference},
+  year          = {2026},
+  month         = mar,
+  eprint        = {2603.06728},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG},
+  url           = {https://arxiv.org/abs/2603.06728},
+  urldate       = {2026-12-13},
+  note          = {arXiv:2603.06728v1, 6 Mar 2026. Code: \url{https://github.com/mechramc/Orion}}
+}
+
+@misc{maderix2026ane,
+  author       = {{maderix}},
+  title        = {{ANE}: Training neural networks on {Apple Neural Engine} via reverse-engineered private {APIs}},
+  year         = {2026},
+  howpublished = {GitHub repository},
+  url          = {https://github.com/maderix/ANE},
+  urldate      = {2026-12-13},
+  note         = {Commit d91c9845c078 (2026-03-10). MIT license. Self-described research project; author given by GitHub handle. Accessed 2026-12-13}
+}
+
+@misc{mai2026anelm,
+  author       = {Mai, John},
+  title        = {{ANE-LM}: {LLM} inference on {Apple Neural Engine} ({ANE})},
+  year         = {2026},
+  howpublished = {GitHub repository},
+  url          = {https://github.com/johnmai-dev/ANE-LM},
+  urldate      = {2026-12-13},
+  note         = {HEAD 04b1af12aa30 on 2026-12-13. MIT license. Accessed 2026-12-13}
+}
+
+@misc{majima2026coremlllm,
+  author       = {Majima, Daisuke},
+  title        = {{CoreML-LLM}: Run {LLMs} on {Apple} devices with {CoreML}, optimized for {Apple Neural Engine} + {GPU}},
+  year         = {2026},
+  howpublished = {GitHub repository},
+  url          = {https://github.com/john-rocky/CoreML-LLM},
+  urldate      = {2026-12-13},
+  note         = {GitHub user john-rocky. Commit 6273b0988cbd (2026-11-19). MIT license. Accessed 2026-12-13}
+}
+
+@misc{majima2026llmbench,
+  author       = {Majima, Daisuke},
+  title        = {apple-silicon-llm-bench: Reproducible on-device {LLM} benchmarks for {Apple Silicon}},
+  year         = {2026},
+  howpublished = {GitHub repository},
+  url          = {https://github.com/john-rocky/apple-silicon-llm-bench},
+  urldate      = {2026-12-13},
+  note         = {GitHub user john-rocky. Commit 8baba29616f4 (2026-11-30); files LEADERBOARD.md, RESULTS.md, README.md and docs/. MIT license. The author also maintains one of the benchmarked runtimes (CoreML-LLM). Accessed 2026-12-13}
+}
+
+@misc{majima2026marathon,
+  author       = {Majima, Daisuke},
+  title        = {{iPhone} on-device {LLM}: the {GPU} wins the sprint, the {Neural Engine} wins the marathon},
+  year         = {2026},
+  month        = jun,
+  howpublished = {DEV Community blog post},
+  url          = {https://dev.to/john-rocky/iphone-on-device-llm-the-gpu-wins-the-sprint-the-neural-engine-wins-the-marathon-42lo},
+  urldate      = {2026-12-13},
+  note         = {Published 4 June 2026. Accessed 2026-12-13}
+}
+
+@misc{majima2026runtimefastest,
+  author       = {Majima, Daisuke},
+  title        = {On-device {LLM} on {iPhone}: which runtime is fastest? {MLX} vs llama.cpp vs {LiteRT-LM} vs {CoreML}},
+  year         = {2026},
+  month        = jun,
+  howpublished = {DEV Community blog post},
+  url          = {https://dev.to/john-rocky/on-device-llm-on-iphone-which-runtime-is-fastest-mlx-vs-llamacpp-vs-litert-lm-vs-coreml-1b42},
+  urldate      = {2026-12-13},
+  note         = {Published 2 June 2026. Accessed 2026-12-13}
+}
+
+@misc{nagayu2026stateapis,
+  author       = {{NagaYu}},
+  title        = {Seven ways {Core ML's} state {APIs} crash a stateful {VLM}},
+  year         = {2026},
+  month        = jul,
+  howpublished = {DEV Community blog post},
+  url          = {https://dev.to/nagayu/seven-ways-core-mls-state-apis-crash-a-stateful-vlm-5102},
+  urldate      = {2026-12-13},
+  note         = {Published 27 July 2026. Accessed 2026-12-13}
+}
+
+@misc{orhon2022stablediffusion,
+  author       = {Orhon, Atila and Siracusa, Michael and Wadhwa, Aseem},
+  title        = {{Stable Diffusion} with {Core ML} on {Apple Silicon}},
+  year         = {2022},
+  month        = dec,
+  howpublished = {Apple Machine Learning Research},
+  url          = {https://machinelearning.apple.com/research/stable-diffusion-coreml-apple-silicon},
+  urldate      = {2026-12-13},
+  note         = {Accessed 2026-12-13}
+}
+
+@misc{orhon2025whisperkit,
+  author        = {Orhon, Atila and Okan, Arda and Durmus, Berkin and Nagengast, Zach and Pacheco, Eduardo},
+  title         = {{WhisperKit}: On-device Real-time {ASR} with Billion-Scale Transformers},
+  year          = {2025},
+  month         = jul,
+  eprint        = {2507.10860},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.SD},
+  url           = {https://arxiv.org/abs/2507.10860},
+  urldate       = {2026-12-13},
+  note          = {arXiv:2507.10860v1, 14 Jul 2025. ICML 2025 Workshop on On-Device Learning for Foundational Models (per arXiv comments)}
+}
+
+@misc{panaro2023insideapple,
+  author       = {Panaro, Stephen},
+  title        = {Inside {Apple's} 2023 Transformer Models},
+  year         = {2023},
+  month        = nov,
+  howpublished = {Blog post},
+  url          = {https://stephenpanaro.com/blog/inside-apples-2023-transformers},
+  urldate      = {2026-12-13},
+  note         = {Published 16 November 2023. Accessed 2026-12-13}
+}
+
+@misc{panaro2023moreane,
+  author       = {Panaro, Stephen},
+  title        = {more-ane-transformers: Run transformers (incl. {LLMs}) on the {Apple Neural Engine}},
+  year         = {2023},
+  howpublished = {GitHub repository},
+  url          = {https://github.com/smpanaro/more-ane-transformers},
+  urldate      = {2026-12-13},
+  note         = {Commit 14ef84fab12b (2023-11-22); dated lab notes in src/experiments/NOTES.md. No license file. Accessed 2026-12-13}
+}
+
+@misc{panaro2024coremlllmcli,
+  author       = {Panaro, Stephen},
+  title        = {coreml-llm-cli: {CLI} to demonstrate running a large language model ({LLM}) on {Apple Neural Engine}},
+  year         = {2024},
+  howpublished = {GitHub repository, main branch},
+  url          = {https://github.com/smpanaro/coreml-llm-cli},
+  urldate      = {2026-12-13},
+  note         = {Commit 9d141fc6a518 (2024-12-26). No license file. Accessed 2026-12-13}
+}
+
+@misc{panaro2024kvcache,
+  author       = {Panaro, Stephen},
+  title        = {In Pursuit of Fast {KV}-Cached Attention for {Apple Neural Engine}},
+  year         = {2024},
+  month        = oct,
+  howpublished = {Blog post},
+  url          = {https://stephenpanaro.com/blog/kv-cache-for-neural-engine},
+  urldate      = {2026-12-13},
+  note         = {Published 10 October 2024. Accessed 2026-12-13}
+}
+
+@misc{panaro2024quantization,
+  author       = {Panaro, Stephen},
+  title        = {{LLMs} for your {iPhone}: Whole-Tensor 4 Bit Quantization},
+  year         = {2024},
+  month        = mar,
+  howpublished = {Blog post},
+  url          = {https://stephenpanaro.com/blog/llm-quantization-for-iphone},
+  urldate      = {2026-12-13},
+  note         = {Published 6 March 2024. Accessed 2026-12-13}
+}
+
+@misc{panaro2024sequoia,
+  author       = {Panaro, Stephen},
+  title        = {coreml-llm-cli, sequoia branch: experimental {macOS} 15 support with multi-function prefill and generation models},
+  year         = {2024},
+  month        = jul,
+  howpublished = {GitHub repository, README of the sequoia branch},
+  url          = {https://github.com/smpanaro/coreml-llm-cli/blob/d3ddaf14f66960948cdfa2fcaeb855072a30eb96/README.md},
+  urldate      = {2026-12-13},
+  note         = {Commit d3ddaf14f669 ``Add experimental Sequoia support'' (author date 6 July 2024, UTC$-$4); branch head a12f09e7beee (2024-07-25). Accessed 2026-12-13}
+}
+
+@misc{panaro2025modernbert,
+  author       = {Panaro, Stephen},
+  title        = {Deploying {ModernBERT} on {Apple Neural Engine}},
+  year         = {2025},
+  month        = jan,
+  howpublished = {Blog post},
+  url          = {https://stephenpanaro.com/blog/modernbert-on-apple-neural-engine},
+  urldate      = {2026-12-13},
+  note         = {Published 14 January 2025. Accessed 2026-12-13}
+}
+
+@misc{vakharwala2026anemone,
+  author       = {Vakharwala, Dhruv},
+  title        = {Anemone: Low-energy {LLM} inference on the {Apple Neural Engine}, with exact output},
+  year         = {2026},
+  month        = oct,
+  howpublished = {GitHub repository},
+  url          = {https://github.com/vakharwalad23/Anemone},
+  urldate      = {2026-12-13},
+  note         = {Commit 36b233315a2b (2026-10-27). MIT license. Accessed 2026-12-13}
+}
+
+@misc{yoon2022ane,
+  author       = {Yoon, Eileen},
+  title        = {ane: Reverse engineered {Linux} driver for the {Apple Neural Engine} ({ANE})},
+  year         = {2022},
+  howpublished = {GitHub repository},
+  url          = {https://github.com/eiln/ane},
+  urldate      = {2026-12-13},
+  note         = {File ane/src/ane.c at commit 624f5755eb9e. MIT license. Accessed 2026-12-13}
+}
+
+
+% ============================================================================
+% Apple platform: Core AI, Core ML, Foundation Models, WWDC sessions, hardware, OS adoption
+% ============================================================================
+
+@misc{apple2025iphone17pro,
+  author       = {{Apple Inc.}},
+  title        = {{Apple} unveils {iPhone 17 Pro} and {iPhone 17 Pro Max}, the most powerful and advanced {Pro} models ever},
+  year         = {2025},
+  month        = sep,
+  howpublished = {Apple Newsroom press release},
+  url          = {https://www.apple.com/newsroom/2025/09/apple-unveils-iphone-17-pro-and-iphone-17-pro-max/},
+  urldate      = {2026-12-13},
+  note         = {Published 9 September 2025. Accessed 2026-12-13}
+}
+
+@misc{apple2025m5,
+  author       = {{Apple Inc.}},
+  title        = {{Apple} unleashes {M5}, the next big leap in {AI} performance for {Apple} silicon},
+  year         = {2025},
+  month        = oct,
+  howpublished = {Apple Newsroom press release},
+  url          = {https://www.apple.com/newsroom/2025/10/apple-unleashes-m5-the-next-big-leap-in-ai-performance-for-apple-silicon/},
+  urldate      = {2026-12-13},
+  note         = {Published 15 October 2025. Accessed 2026-12-13}
+}
+
+@misc{apple2026appstoreusage,
+  author       = {{Apple Inc.}},
+  title        = {{App Store} Support: {iOS} and {iPadOS} usage},
+  year         = {2026},
+  month        = jun,
+  howpublished = {Apple Developer website},
+  url          = {https://developer.apple.com/support/app-store/},
+  urldate      = {2026-12-13},
+  note         = {As measured by devices that transacted on the App Store on June 7, 2026. Accessed 2026-12-13}
+}
+
+@misc{apple2026coreai,
+  author       = {{Apple Inc.}},
+  title        = {{Core AI}: Run {AI} models in your app on {Apple} silicon},
+  year         = {2026},
+  howpublished = {Apple Developer Documentation},
+  url          = {https://developer.apple.com/documentation/coreai},
+  urldate      = {2026-12-13},
+  note         = {Framework reference; availability iOS, iPadOS, Mac Catalyst, macOS, tvOS, visionOS and watchOS 27.0+. Accessed 2026-12-13}
+}
+
+@misc{apple2026coreaiaot,
+  author       = {{Apple Inc.}},
+  title        = {Compiling {Core AI} models ahead of time},
+  year         = {2026},
+  howpublished = {Apple Developer Documentation, Core AI},
+  url          = {https://developer.apple.com/documentation/coreai/compiling-core-ai-models-ahead-of-time},
+  urldate      = {2026-12-13},
+  note         = {Accessed 2026-12-13}
+}
+
+@misc{apple2026coreaiintegrating,
+  author       = {{Apple Inc.}},
+  title        = {Integrating on-device {AI} models in your app with {Core AI}},
+  year         = {2026},
+  howpublished = {Apple Developer Documentation, Core AI},
+  url          = {https://developer.apple.com/documentation/coreai/integrating-on-device-ai-models-in-your-app-with-core-ai},
+  urldate      = {2026-12-13},
+  note         = {Accessed 2026-12-13}
+}
+
+@misc{apple2026coreaiopt,
+  author       = {{Apple Inc.}},
+  title        = {{Core AI} Optimization Documentation (\texttt{coreai-opt})},
+  year         = {2026},
+  howpublished = {Online documentation and GitHub repository apple/coreai-optimization},
+  url          = {https://apple.github.io/coreai-optimization/},
+  urldate      = {2026-12-13},
+  note         = {BSD-3-Clause. Accessed 2026-12-13}
+}
+
+@misc{apple2026coreaispecialization,
+  author       = {{Apple Inc.}},
+  title        = {Managing model specialization and caching},
+  year         = {2026},
+  howpublished = {Apple Developer Documentation, Core AI},
+  url          = {https://developer.apple.com/documentation/coreai/managing-model-specialization-and-caching},
+  urldate      = {2026-12-13},
+  note         = {Accessed 2026-12-13}
+}
+
+@misc{apple2026coreaitorch,
+  author       = {{Apple Inc.}},
+  title        = {{Core AI} {PyTorch} Extensions (\texttt{coreai-torch}), version 0.4.4},
+  year         = {2026},
+  month        = nov,
+  howpublished = {GitHub repository apple/coreai-torch, releases v0.4.1--v0.4.4, and documentation at \url{https://apple.github.io/coreai-torch/}},
+  url          = {https://github.com/apple/coreai-torch/releases},
+  urldate      = {2026-12-13},
+  note         = {BSD-3-Clause. v0.4.1 2026-07-06; v0.4.2 2026-08-24; v0.4.3 2026-09-25; v0.4.4 2026-11-18. Accessed 2026-12-13}
+}
+
+@misc{apple2026coremldocs,
+  author       = {{Apple Inc.}},
+  title        = {{Core ML}: Integrate machine learning models into your app},
+  year         = {2026},
+  howpublished = {Apple Developer Documentation},
+  url          = {https://developer.apple.com/documentation/coreml},
+  urldate      = {2026-12-13},
+  note         = {Version of the page current in December 2026. Accessed 2026-12-13}
+}
+
+@misc{apple2026fmcoreaisession,
+  author       = {{Apple Inc.}},
+  title        = {Running a {Core AI} model in a {Foundation Models} session},
+  year         = {2026},
+  howpublished = {Apple Developer Documentation, Foundation Models},
+  url          = {https://developer.apple.com/documentation/foundationmodels/running-a-core-ai-model-in-a-foundation-models-session},
+  urldate      = {2026-12-13},
+  note         = {Accessed 2026-12-13}
+}
+
+@misc{apple2026foundationmodels,
+  author       = {{Apple Inc.}},
+  title        = {{Foundation Models}},
+  year         = {2026},
+  howpublished = {Apple Developer Documentation},
+  url          = {https://developer.apple.com/documentation/foundationmodels},
+  urldate      = {2026-12-13},
+  note         = {Accessed 2026-12-13}
+}
+
+@misc{apple2026generativemodels,
+  author       = {{Apple Inc.}},
+  title        = {Generative models and machine learning},
+  year         = {2026},
+  howpublished = {Apple Developer Documentation, Technology Overviews},
+  url          = {https://developer.apple.com/documentation/technologyoverviews/generative-models},
+  urldate      = {2026-12-13},
+  note         = {Accessed 2026-12-13}
+}
+
+@misc{apple2026iphone18pro,
+  author       = {{Apple Inc.}},
+  title        = {{Apple} debuts {iPhone 18 Pro} and {iPhone 18 Pro Max}},
+  year         = {2026},
+  month        = sep,
+  howpublished = {Apple Newsroom press release},
+  url          = {https://www.apple.com/newsroom/2026/09/apple-debuts-iphone-18-pro-and-iphone-18-pro-max/},
+  urldate      = {2026-12-13},
+  note         = {Published 9 September 2026. Accessed 2026-12-13}
+}
+
+@misc{apple2026languagemodelprotocol,
+  author       = {{Apple Inc.}},
+  title        = {{LanguageModel}: A protocol that you use to interface with a model},
+  year         = {2026},
+  howpublished = {Apple Developer Documentation, Foundation Models},
+  url          = {https://developer.apple.com/documentation/foundationmodels/languagemodel},
+  urldate      = {2026-12-13},
+  note         = {Availability iOS, iPadOS, macOS, tvOS, visionOS, watchOS 27.0+. Accessed 2026-12-13}
+}
+
+@misc{apple2026m6,
+  author       = {{Apple Inc.}},
+  title        = {{Apple} introduces {M6} and {M5 Ultra} for a big leap in performance and {AI} compute},
+  year         = {2026},
+  month        = aug,
+  howpublished = {Apple Newsroom press release},
+  url          = {https://www.apple.com/newsroom/2026/08/apple-introduces-m6-and-m5-ultra-for-a-big-leap-in-performance-and-ai-compute/},
+  urldate      = {2026-12-13},
+  note         = {Published 25 August 2026. Accessed 2026-12-13}
+}
+
+@misc{apple2026nerules,
+  author       = {{Apple Inc.} and {coreai-models contributors}},
+  title        = {Model-authoring skill for {Core AI}: \texttt{SKILL.md}, \texttt{references/neural\_engine\_rules.md}, \texttt{references/common\_issues.md}; and \texttt{working-with-coreai/references/guidance.md}},
+  year         = {2026},
+  howpublished = {In GitHub repository apple/coreai-models, directory \path{skills/skills/}},
+  url          = {https://github.com/apple/coreai-models/blob/505a54a4f578ad91c98be20f0570266178692d77/skills/skills/model-authoring/references/neural_engine_rules.md},
+  urldate      = {2026-12-13},
+  note         = {Commit 505a54a4f578 (2026-12-11). Parts of these files were contributed by external developers. Accessed 2026-12-13}
+}
+
+@misc{apple2026qwen3readme,
+  author       = {{Apple Inc.}},
+  title        = {{Qwen3} export recipe and perplexity table (\texttt{models/qwen3/README.md})},
+  year         = {2026},
+  howpublished = {In GitHub repository apple/coreai-models},
+  url          = {https://github.com/apple/coreai-models/blob/505a54a4f578ad91c98be20f0570266178692d77/models/qwen3/README.md},
+  urldate      = {2026-12-13},
+  note         = {Commit 505a54a4f578; file last changed 2026-10-05 (commit 9742a75). Accessed 2026-12-13}
+}
+
+@misc{apple2026specializationoptions,
+  author       = {{Apple Inc.}},
+  title        = {{SpecializationOptions} and {init(preferredComputeUnitKind:)}},
+  year         = {2026},
+  howpublished = {Apple Developer Documentation, Core AI},
+  url          = {https://developer.apple.com/documentation/coreai/specializationoptions},
+  urldate      = {2026-12-13},
+  note         = {See also \url{https://developer.apple.com/documentation/coreai/specializationoptions/init(preferredcomputeunitkind:)}. Accessed 2026-12-13}
+}
+
+@misc{appleforums2026anethrottle,
+  author       = {{FrankSchlegel}},
+  title        = {{Core AI}: on-device specialization takes about 10 s per {Neural Engine} model because of {ANELargeModelCompilerService} respawn throttling},
+  year         = {2026},
+  month        = nov,
+  howpublished = {Apple Developer Forums, thread 857290},
+  url          = {https://developer.apple.com/forums/thread/857290},
+  urldate      = {2026-12-13},
+  note         = {Feedback FB25548599; no replies as of 2026-12-13. Accessed 2026-12-13}
+}
+
+@misc{appleforums2026aotprealloc,
+  author       = {{333i}},
+  title        = {On-device specialization of ahead-of-time compiled {Core AI} {LLM} bundles preallocates 35 {GB} and crashes the app},
+  year         = {2026},
+  month        = nov,
+  howpublished = {Apple Developer Forums, thread 855499},
+  url          = {https://developer.apple.com/forums/thread/855499},
+  urldate      = {2026-12-13},
+  note         = {One reply from an Apple Frameworks Engineer. Accessed 2026-12-13}
+}
+
+@misc{appleforums2026sdxl,
+  author       = {{AmirSemmo}},
+  title        = {{Core AI} on {iOS}/{macOS} 27: seven issues found while porting an {SDXL} pipeline},
+  year         = {2026},
+  month        = oct,
+  howpublished = {Apple Developer Forums, thread 849702},
+  url          = {https://developer.apple.com/forums/thread/849702},
+  urldate      = {2026-12-13},
+  note         = {Reply from an Apple DTS Engineer confirming the seven feedback reports are open. Accessed 2026-12-13}
+}
+
+@misc{charlton2026a20pro,
+  author       = {Charlton, Hartley},
+  title        = {{Apple} Unveils {A20 Pro} as First 2nm Smartphone Chip},
+  year         = {2026},
+  month        = sep,
+  howpublished = {MacRumors},
+  url          = {https://www.macrumors.com/2026/09/09/apple-unveils-a20-pro-as-first-2nm-smartphone-chip/},
+  urldate      = {2026-12-13},
+  note         = {Published 9 September 2026. Accessed 2026-12-13}
+}
+
+@misc{coreaimodels2026issue279,
+  author       = {{baozzz1} and others},
+  title        = {Per-block int weight quantization silently produces wrong output on the {Neural Engine}},
+  year         = {2026},
+  month        = sep,
+  howpublished = {GitHub issue \#279, apple/coreai-models},
+  url          = {https://github.com/apple/coreai-models/issues/279},
+  urldate      = {2026-12-13},
+  note         = {Opened 2026-09-22 by GitHub user baozzz1; still open on 2026-12-13. Accessed 2026-12-13}
+}
+
+@misc{coremltools2024v81,
+  author       = {{Apple Inc.}},
+  title        = {coremltools 8.1},
+  year         = {2024},
+  month        = nov,
+  howpublished = {GitHub release, apple/coremltools},
+  url          = {https://github.com/apple/coremltools/releases/tag/8.1},
+  urldate      = {2026-12-13},
+  note         = {Released 2024-11-20. Accessed 2026-12-13}
+}
+
+@misc{coremltools2025v82,
+  author       = {{Apple Inc.}},
+  title        = {coremltools 8.2},
+  year         = {2025},
+  month        = jan,
+  howpublished = {GitHub release, apple/coremltools},
+  url          = {https://github.com/apple/coremltools/releases/tag/8.2},
+  urldate      = {2026-12-13},
+  note         = {Released 2025-01-22. Accessed 2026-12-13}
+}
+
+@misc{coremltools2025v83,
+  author       = {{Apple Inc.}},
+  title        = {coremltools 8.3},
+  year         = {2025},
+  month        = apr,
+  howpublished = {GitHub release, apple/coremltools},
+  url          = {https://github.com/apple/coremltools/releases/tag/8.3},
+  urldate      = {2026-12-13},
+  note         = {Released 2025-04-29. Accessed 2026-12-13}
+}
+
+@misc{coremltools2025v90,
+  author       = {{Apple Inc.}},
+  title        = {coremltools 9.0},
+  year         = {2025},
+  month        = nov,
+  howpublished = {GitHub release, apple/coremltools},
+  url          = {https://github.com/apple/coremltools/releases/tag/9.0},
+  urldate      = {2026-12-13},
+  note         = {Released 2025-11-10; beta 9.0b1 released 2025-07-28. Latest release as of 2026-12-13. The max-abs prescale of \texttt{rms\_norm} is in coremltools/converters/mil/frontend/torch/ops.py at tag 9.0. Accessed 2026-12-13}
+}
+
+@misc{gruber2026ios27adoption,
+  author       = {Gruber, John},
+  title        = {{Apple} Is Slow-Rolling {iOS} 27 Adoption, So Far},
+  year         = {2026},
+  month        = oct,
+  howpublished = {Daring Fireball (linked-list entry)},
+  url          = {https://daringfireball.net/linked/2026/10/08/apple-is-slow-rolling-ios-27-adoption-so-far},
+  urldate      = {2026-12-13},
+  note         = {Published 8 October 2026. Accessed 2026-12-13}
+}
+
+@misc{hardwick2026ios27features,
+  author       = {Hardwick, Tim},
+  title        = {Which {iPhones} Support Every {iOS} 27 Feature?},
+  year         = {2026},
+  month        = sep,
+  howpublished = {MacRumors},
+  url          = {https://www.macrumors.com/2026/09/09/which-iphones-support-every-iOS-27-feature/},
+  urldate      = {2026-12-13},
+  note         = {Published 9 September 2026. Accessed 2026-12-13}
+}
+
+@misc{mendes2026a20pro,
+  author       = {Mendes, Marcus},
+  title        = {{Apple} announces {A20 Pro} chip with 2nm design and major performance gains},
+  year         = {2026},
+  month        = sep,
+  howpublished = {9to5Mac},
+  url          = {https://9to5mac.com/2026/09/09/apple-announces-a20-pro-chip-with-2nm-design-and-major-performance-gains/},
+  urldate      = {2026-12-13},
+  note         = {Published 9 September 2026. Accessed 2026-12-13}
+}
+
+@misc{mlcommons2026coreai,
+  author       = {{anhappdev}},
+  title        = {{Core AI} for {Apple} backend},
+  year         = {2026},
+  month        = oct,
+  howpublished = {GitHub issue \#1188, mlcommons/mobile\_app\_open (MLPerf Mobile app)},
+  url          = {https://github.com/mlcommons/mobile_app_open/issues/1188},
+  urldate      = {2026-12-13},
+  note         = {Opened 2026-10-11 by a repository collaborator (GitHub handle); open on 2026-12-13. Accessed 2026-12-13}
+}
+
+@misc{rossignol2026ios26adoption,
+  author       = {Rossignol, Joe},
+  title        = {{Apple} Reveals How Many {iPhones} Were Running {iOS} 26 Before {WWDC}},
+  year         = {2026},
+  month        = jun,
+  howpublished = {MacRumors},
+  url          = {https://www.macrumors.com/2026/06/09/ios-26-adoption-stats-wwdc/},
+  urldate      = {2026-12-13},
+  note         = {Published 9 June 2026. Accessed 2026-12-13}
+}
+
+@misc{telemetrydeck2026ios,
+  author       = {{TelemetryDeck GmbH}},
+  title        = {{iOS} Versions Market Share in 2026},
+  year         = {2026},
+  month        = dec,
+  howpublished = {TelemetryDeck Survey (web page)},
+  url          = {https://telemetrydeck.com/survey/apple/iOS/majorSystemVersions/},
+  urldate      = {2026-12-13},
+  note         = {Page last updated 2026-12-01; figures for end of November 2026. Accessed 2026-12-13}
+}
+
+@misc{wwdc2024applesilicon,
+  author       = {Xiao, Qiqi and Zhou, Junpei},
+  title        = {Bring your machine learning and {AI} models to {Apple} silicon},
+  year         = {2024},
+  month        = jun,
+  howpublished = {WWDC24, session 10159 (video and transcript), Apple Inc.},
+  url          = {https://developer.apple.com/videos/play/wwdc2024/10159/},
+  urldate      = {2026-12-13},
+  note         = {Accessed 2026-12-13}
+}
+
+@misc{wwdc2024coremldeploy,
+  author       = {Newnham, Joshua},
+  title        = {Deploy machine learning and {AI} models on-device with {Core ML}},
+  year         = {2024},
+  month        = jun,
+  howpublished = {WWDC24, session 10161 (video and transcript), Apple Inc.},
+  url          = {https://developer.apple.com/videos/play/wwdc2024/10161/},
+  urldate      = {2026-12-13},
+  note         = {Accessed 2026-12-13}
+}
+
+@misc{wwdc2025foundationmodels,
+  author       = {{Apple Inc.}},
+  title        = {Meet the {Foundation Models} framework},
+  year         = {2025},
+  month        = jun,
+  howpublished = {WWDC25, session 286 (video and transcript)},
+  url          = {https://developer.apple.com/videos/play/wwdc2025/286/},
+  urldate      = {2026-12-13},
+  note         = {Presenters identified in the transcript by first name only. Accessed 2026-12-13}
+}
+
+@misc{wwdc2026coreaiauthoring,
+  author       = {{Apple Inc.}},
+  title        = {Dive into {Core AI} model authoring and optimization},
+  year         = {2026},
+  month        = jun,
+  howpublished = {WWDC26, session 325 (video and transcript)},
+  url          = {https://developer.apple.com/videos/play/wwdc2026/325/},
+  urldate      = {2026-12-13},
+  note         = {Presenters identified in the transcript by first name only. Accessed 2026-12-13}
+}
+
+@misc{wwdc2026coreaiintegrate,
+  author       = {{Apple Inc.}},
+  title        = {Integrate on-device {AI} models into your app using {Core AI}},
+  year         = {2026},
+  month        = jun,
+  howpublished = {WWDC26, session 326 (video and transcript)},
+  url          = {https://developer.apple.com/videos/play/wwdc2026/326/},
+  urldate      = {2026-12-13},
+  note         = {Presenter identified in the transcript by first name only. Accessed 2026-12-13}
+}
+
+@misc{wwdc2026foundationmodels,
+  author       = {Hornberger, Erik and Li, Zhen},
+  title        = {What's new in the {Foundation Models} framework},
+  year         = {2026},
+  month        = jun,
+  howpublished = {WWDC26, session 241 (video and transcript), Apple Inc.},
+  url          = {https://developer.apple.com/videos/play/wwdc2026/241/},
+  urldate      = {2026-12-13},
+  note         = {Speaker names as given in the chapter summary of the session page. Accessed 2026-12-13}
+}
+
+@misc{wwdc2026meetcoreai,
+  author       = {{Apple Inc.}},
+  title        = {Meet {Core AI}},
+  year         = {2026},
+  month        = jun,
+  howpublished = {WWDC26, session 324 (video and transcript)},
+  url          = {https://developer.apple.com/videos/play/wwdc2026/324/},
+  urldate      = {2026-12-13},
+  note         = {Presenter identified in the transcript by first name only. Accessed 2026-12-13}
+}
+
+
+% ============================================================================
+% Literature: Neural Engine characterisation, Apple-silicon LLM benchmarks, NPU systems papers
+% ============================================================================
+
+@misc{ahmad2026vlmedge,
+  author        = {Ahmad, Sarat and Hafeez, Maryam and Zaidi, Syed Ali Raza},
+  title         = {Vision-Language Models on the Edge for Real-Time Robotic Perception},
+  year          = {2026},
+  month         = jan,
+  eprint        = {2601.14921},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.RO},
+  url           = {https://arxiv.org/abs/2601.14921},
+  urldate       = {2026-12-13},
+  note          = {arXiv:2601.14921v1, 21 Jan 2026}
+}
+
+@misc{ajayi2025mlx,
+  author        = {Ajayi, Oluwaseun A. and Odunayo, Ogundepo},
+  title         = {Benchmarking On-Device Machine Learning on {Apple Silicon} with {MLX}},
+  year          = {2025},
+  month         = oct,
+  eprint        = {2510.18921},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG},
+  url           = {https://arxiv.org/abs/2510.18921},
+  urldate       = {2026-12-13},
+  note          = {arXiv:2510.18921v1, 21 Oct 2025. Presented at the 6th Deep Learning Indaba (DLI 2024), non-archival}
+}
+
+@misc{antmikinka2024aneguidelines,
+  author       = {{antmikinka}},
+  title        = {Optimization Guidelines for the {Apple Neural Engine} ({ANE})},
+  year         = {2024},
+  month        = may,
+  howpublished = {GitHub Gist},
+  url          = {https://gist.github.com/antmikinka/715499ae63630575065b22e5cb6ad8dd},
+  urldate      = {2026-12-13},
+  note         = {Accessed 2026-12-13}
+}
+
+@article{benazir2025applesilicon,
+  author        = {Benazir, Afsara and Lin, Felix Xiaozhu},
+  title         = {Benchmarking and Characterization of Large Language Model Inference on {Apple Silicon}},
+  journal       = {Proceedings of the ACM on Measurement and Analysis of Computing Systems},
+  volume        = {9},
+  number        = {3},
+  pages         = {1--26},
+  publisher     = {Association for Computing Machinery},
+  year          = {2025},
+  month         = dec,
+  doi           = {10.1145/3771563},
+  eprint        = {2508.08531},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.PF},
+  url           = {https://arxiv.org/abs/2508.08531},
+  urldate       = {2026-12-13},
+  note          = {arXiv preprint (12 Aug 2025) titled ``Profiling Large Language Model Inference on Apple Silicon: A Quantization Perspective''}
+}
+
+@misc{benazir2026npumoe,
+  author        = {Benazir, Afsara and Lin, Felix Xiaozhu},
+  title         = {Efficient Mixture-of-Experts {LLM} Inference with {Apple Silicon} {NPUs}},
+  year          = {2026},
+  month         = apr,
+  eprint        = {2604.18788},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG},
+  url           = {https://arxiv.org/abs/2604.18788},
+  urldate       = {2026-12-13},
+  note          = {arXiv:2604.18788v1, 20 Apr 2026}
+}
+
+@misc{bryngelson2026aneforgeartifact,
+  author       = {Bryngelson, Spencer H.},
+  title        = {{ANEForge}: {Python} for direct computation on the {Apple Neural Engine}},
+  publisher    = {Zenodo},
+  year         = {2026},
+  howpublished = {Software, Zenodo},
+  version      = {artifact-v1},
+  doi          = {10.5281/zenodo.24210581},
+  url          = {https://doi.org/10.5281/zenodo.24210581},
+  urldate      = {2026-12-13},
+  note         = {Code and data artifact for the energy-roofline paper; MIT License; source at \url{https://github.com/sbryngelson/ANEForge}}
+}
+
+@misc{bryngelson2026aneguide,
+  author        = {Bryngelson, Spencer H.},
+  title         = {{Apple Neural Engine}: Architecture, Programming, and Performance},
+  year          = {2026},
+  month         = jun,
+  eprint        = {2606.22283},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.AR},
+  url           = {https://arxiv.org/abs/2606.22283},
+  urldate       = {2026-12-13},
+  note          = {arXiv:2606.22283v2 (v1 21 Jun 2026, v2 15 Oct 2026), 303 pages. Web mirror: \url{https://ane-guide.readthedocs.io}}
+}
+
+@article{bryngelson2026roofline,
+  author        = {Bryngelson, Spencer H.},
+  title         = {A predictive, per-engine energy roofline of the {Apple Neural Engine}},
+  journal       = {ACM Transactions on Architecture and Code Optimization},
+  publisher     = {Association for Computing Machinery},
+  year          = {2026},
+  month         = nov,
+  doi           = {10.1145/3864456},
+  eprint        = {2611.19101},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CE},
+  url           = {https://arxiv.org/abs/2611.19101},
+  urldate       = {2026-12-13},
+  note          = {Accepted, online first (no volume or issue assigned at time of access); arXiv:2611.19101v1, 14 Nov 2026}
+}
+
+@article{cai2026npuready,
+  author        = {Cai, Guanyu and Tian, Ruiming and Yang, Lang and Ren, Zhouhong and Yuan, Jinliang and Li, Lingkun and Wang, Jiliang},
+  title         = {Is Your {NPU} Ready for {LLMs}? {D}issecting the Hidden Efficiency Bottlenecks in Mobile {LLM} Inference},
+  journal       = {Proceedings of the ACM on Measurement and Analysis of Computing Systems},
+  volume        = {10},
+  number        = {3},
+  pages         = {1--25},
+  publisher     = {Association for Computing Machinery},
+  year          = {2026},
+  doi           = {10.1145/3857370},
+  eprint        = {2607.05475},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.AR},
+  url           = {https://arxiv.org/abs/2607.05475},
+  urldate       = {2026-12-13},
+  note          = {arXiv:2607.05475v2 (v1 6 Jul 2026, v2 16 Oct 2026); to be presented at ACM SIGMETRICS 2027}
+}
+
+@inproceedings{chen2025heteroinfer,
+  author        = {Chen, Le and Feng, Dahu and Feng, Erhu and Wang, Yingrui and Zhao, Rong and Xia, Yubin and Xu, Pinjie and Chen, Haibo},
+  title         = {Characterizing Mobile {SoC} for Accelerating Heterogeneous {LLM} Inference},
+  booktitle     = {Proceedings of the ACM SIGOPS 31st Symposium on Operating Systems Principles},
+  series        = {SOSP '25},
+  pages         = {359--374},
+  address       = {Seoul, Republic of Korea},
+  publisher     = {Association for Computing Machinery},
+  year          = {2025},
+  month         = oct,
+  doi           = {10.1145/3731569.3764808},
+  eprint        = {2501.14794},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.DC},
+  url           = {https://arxiv.org/abs/2501.14794},
+  urldate       = {2026-12-13}
+}
+
+@misc{coremltools2024flexibleinputs,
+  author       = {{Apple Inc.}},
+  title        = {Flexible Input Shapes},
+  year         = {2024},
+  howpublished = {Guide to Core ML Tools (online documentation)},
+  url          = {https://apple.github.io/coremltools/docs-guides/source/flexible-inputs.html},
+  urldate      = {2026-12-13},
+  note         = {Accessed 2026-12-13}
+}
+
+@misc{durmus2026rvqspec,
+  author        = {Durmus, Berkin and Pacheco, Eduardo and Nagengast, Zach and Orhon, Atila},
+  title         = {{RVQ} Position Aware Speculative Decoding for On Device Text to Speech},
+  year          = {2026},
+  month         = sep,
+  eprint        = {2609.37007},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.SD},
+  url           = {https://arxiv.org/abs/2609.37007},
+  urldate       = {2026-12-13},
+  note          = {arXiv:2609.37007v1, 29 Sep 2026}
+}
+
+@misc{fei2024nitro,
+  author        = {Fei, Anthony and Abdelfattah, Mohamed S.},
+  title         = {{NITRO}: {LLM} Inference on {Intel} Laptop {NPUs}},
+  year          = {2024},
+  month         = dec,
+  eprint        = {2412.11053},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2412.11053},
+  urldate       = {2026-12-13},
+  note          = {arXiv:2412.11053v1, 15 Dec 2024}
+}
+
+@misc{hollemans2020neuralengine,
+  author       = {Hollemans, Matthijs},
+  title        = {The {Neural Engine} --- what do we know about it?},
+  year         = {2020},
+  howpublished = {GitHub repository},
+  url          = {https://github.com/hollance/neural-engine},
+  urldate      = {2026-12-13},
+  note         = {Community document, MIT License; master at commit beef0000ab38 (4 Oct 2026). Accessed 2026-12-13}
+}
+
+@misc{jang2026toolwaiting,
+  author        = {Jang, Dongkyeom and Wang, In-Nea and Jeong, Junho},
+  title         = {Tool Waiting and Re-arrival in Compile-Time-Static {LLM} Serving: Cost Mechanisms and Configuration Selection},
+  year          = {2026},
+  month         = sep,
+  eprint        = {2609.34663},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.PF},
+  url           = {https://arxiv.org/abs/2609.34663},
+  urldate       = {2026-12-13},
+  note          = {arXiv:2609.34663v1, 28 Sep 2026}
+}
+
+@misc{javat2026siliconshowdown,
+  author        = {Javat, Abdurrahman and Kazakov, Allan},
+  title         = {Silicon Showdown: Performance, Efficiency, and Ecosystem Barriers in Consumer-Grade {LLM} Inference},
+  year          = {2026},
+  month         = may,
+  eprint        = {2605.00519},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.PF},
+  url           = {https://arxiv.org/abs/2605.00519},
+  urldate       = {2026-12-13},
+  note          = {arXiv:2605.00519v2 (v1 1 May 2026, v2 4 May 2026)}
+}
+
+@misc{kannan2026greenbench,
+  author        = {Kannan, Rajeswari and Firke, Raj and Bengle, Shreya and Deshmukh, Srushti},
+  title         = {{GreenBench}: Benchmarking Energy Efficiency and Carbon Footprint of Open-Source {LLM} Inference on {Apple Silicon}},
+  year          = {2026},
+  month         = aug,
+  eprint        = {2608.28667},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2608.28667},
+  urldate       = {2026-12-13},
+  note          = {arXiv:2608.28667v1, 24 Aug 2026. Accepted at IEEE ICCUBEA 2026 (per arXiv comments)}
+}
+
+@misc{lee2026npusper,
+  author        = {Lee, Hojeong and Lee, Sihyeon and Woo, Sungwon and Yan, Chengpo and Banerjee, Suman and Kim, Seyeon},
+  title         = {{NPUsper}: Eliminating Redundant Computation for Real-Time {Whisper} on Mobile {NPUs}},
+  year          = {2026},
+  month         = jul,
+  eprint        = {2607.01108},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.SD},
+  url           = {https://arxiv.org/abs/2607.01108},
+  urldate       = {2026-12-13},
+  note          = {arXiv:2607.01108v2 (v1 1 Jul 2026, v2 6 Dec 2026)}
+}
+
+@misc{li2025snapstream,
+  author        = {Li, Jonathan and Farahini, Nasim and Iuliugin, Evgenii and Vesterlund, Magnus and H{\"a}ggstr{\"o}m, Christian and Wang, Guangtao and Upasani, Shubhangi and Sachdeva, Ayush and Li, Rui and Fu, Faline and Wu, Chen and Siddiqua, Ayesha and Long, John and Zhao, Tuowen and Musaddiq, Matheen and Zeffer, H{\aa}kan and Du, Yun and Wang, Mingran and Li, Qinghua and Li, Bo and Thakker, Urmish and Prabhakar, Raghu},
+  title         = {{SnapStream}: Efficient Long Sequence Decoding on Dataflow Accelerators},
+  year          = {2025},
+  month         = nov,
+  eprint        = {2511.03092},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.AI},
+  url           = {https://arxiv.org/abs/2511.03092},
+  urldate       = {2026-12-13},
+  note          = {arXiv:2511.03092v6 (v1 5 Nov 2025, v6 8 Apr 2026)}
+}
+
+@misc{maderix2026anepart1,
+  author       = {Singh, Manjeet},
+  title        = {Inside the {M4} {Apple Neural Engine}, Part 1: Reverse Engineering},
+  year         = {2026},
+  month        = feb,
+  howpublished = {maderix's Substack (blog post)},
+  url          = {https://maderix.substack.com/p/inside-the-m4-apple-neural-engine},
+  urldate      = {2026-12-13},
+  note         = {Published 28 February 2026 under the handle ``maderix''. Accessed 2026-12-13}
+}
+
+@misc{maderix2026anepart2,
+  author       = {Singh, Manjeet},
+  title        = {Inside the {M4} {Apple Neural Engine}, Part 2: {ANE} Benchmarks},
+  year         = {2026},
+  month        = feb,
+  howpublished = {maderix's Substack (blog post)},
+  url          = {https://maderix.substack.com/p/inside-the-m4-apple-neural-engine-615},
+  urldate      = {2026-12-13},
+  note         = {Published 28 February 2026 under the handle ``maderix''. Accessed 2026-12-13}
+}
+
+@misc{nachin2026executorch,
+  author        = {Nachin, Mergen and Desai, Digant and Jia, Sicheng Stephen and Lai, Chen and Liu, Mengwei and Szwejbka, Jacob and Alvarez, Raziel and Ascani, RJ and Bort, Dave and Candales, Manuel and Caples, Andrew and Cao, Yanan and Chen, Zhengxu and Chintala, Soumith and Comer, Gregory and Islam, Tanvir and Jia, Songhao and Karuturi, Tarun and Khuu, Jack and Kukkadapu, Abhinay and Manlaibaatar, Tugsbayasgalan and Or, Andrew and Patel, Kimish and Pothapragada, Siddartha and Qiu, Lucy and Rao, Supriya and Reblitz-Richardson, Orion and Ren, Max and Roy, Scott and Shoumikhin, Anthony and Wolchok, Scott and Yang, Guang and Yi, Angela and Yuan, Martin and Zhang, Hansong and Zhang, Jack and Zhang, Jerry and Zhang, Shunting and Bilgin, C. Cagatay},
+  title         = {{ExecuTorch} -- A Unified {PyTorch} Solution to Run {AI} Models On-Device},
+  year          = {2026},
+  month         = may,
+  eprint        = {2605.08195},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG},
+  url           = {https://arxiv.org/abs/2605.08195},
+  urldate       = {2026-12-13},
+  note          = {arXiv:2605.08195v1, 5 May 2026}
+}
+
+@misc{park2026lens,
+  author        = {Park, Juhyun and Jeong, Seungwoo and Lee, Jingyu and Lee, Kyungyong},
+  title         = {Latency Prediction for {LLM} Inference on {NPU} Systems},
+  year          = {2026},
+  month         = jun,
+  eprint        = {2606.18042},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.DC},
+  url           = {https://arxiv.org/abs/2606.18042},
+  urldate       = {2026-12-13},
+  note          = {arXiv:2606.18042v2 (v1 16 Jun 2026, v2 17 Jun 2026)}
+}
+
+@misc{prieto2025edgeslm,
+  author        = {Prieto, Pablo and Abad, Pablo},
+  title         = {Edge Deployment of Small Language Models, a comprehensive comparison of {CPU}, {GPU} and {NPU} backends},
+  year          = {2025},
+  month         = nov,
+  eprint        = {2511.22334},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.PF},
+  url           = {https://arxiv.org/abs/2511.22334},
+  urldate       = {2026-12-13},
+  note          = {arXiv:2511.22334v2 (v1 27 Nov 2025, v2 9 Dec 2025)}
+}
+
+@misc{rajesh2025production,
+  author        = {Rajesh, Varun and Jodhpurkar, Om and Anbuselvan, Pooja and Singh, Mantinder and Jallepali, Ashok and Godbole, Shantanu and Sharma, Pradeep Kumar and Shrivastava, Hritvik},
+  title         = {Production-Grade Local {LLM} Inference on {Apple Silicon}: A Comparative Study of {MLX}, {MLC-LLM}, {Ollama}, llama.cpp, and {PyTorch MPS}},
+  year          = {2025},
+  month         = oct,
+  eprint        = {2511.05502},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.AR},
+  url           = {https://arxiv.org/abs/2511.05502},
+  urldate       = {2026-12-13},
+  note          = {arXiv:2511.05502v1, 9 Oct 2025}
+}
+
+@misc{salmani2024slanc,
+  author        = {Salmani, Mahsa and Trukhanov, Nikita and Soloveychik, Ilya},
+  title         = {{SLaNC}: Static {LayerNorm} Calibration},
+  year          = {2024},
+  month         = oct,
+  eprint        = {2410.10553},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG},
+  url           = {https://arxiv.org/abs/2410.10553},
+  urldate       = {2026-12-13},
+  note          = {arXiv:2410.10553v1, 14 Oct 2024. NeurIPS 2024 MLNCP Workshop (per arXiv comments)}
+}
+
+@misc{shahir2026weightencoding,
+  author        = {{Shahir M A}},
+  title         = {How Weight Encoding Affects Language Model Placement and Performance on the {Apple Neural Engine}},
+  year          = {2026},
+  month         = aug,
+  eprint        = {2608.22110},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG},
+  url           = {https://arxiv.org/abs/2608.22110},
+  urldate       = {2026-12-13},
+  note          = {arXiv:2608.22110v2 (v1 22 Aug 2026, v2 23 Sep 2026)}
+}
+
+@misc{smpanaro2023largemodelsforum,
+  author       = {{smpanaro}},
+  title        = {Large {ML} Models on the {Neural Engine} ({Billion+} Parameters)},
+  year         = {2023},
+  month        = apr,
+  howpublished = {Apple Developer Forums, thread 727547},
+  url          = {https://developer.apple.com/forums/thread/727547},
+  urldate      = {2026-12-13},
+  note         = {Accessed 2026-12-13}
+}
+
+@misc{smpanaro2023layernormforum,
+  author       = {{smpanaro}},
+  title        = {{ANE}-Optimized Layer Norm Fails on {ANE}},
+  year         = {2023},
+  month        = apr,
+  howpublished = {Apple Developer Forums, thread 728931},
+  url          = {https://developer.apple.com/forums/thread/728931},
+  urldate      = {2026-12-13},
+  note         = {Accessed 2026-12-13}
+}
+
+@misc{tummalapalli2026edge,
+  author        = {Tummalapalli, Pranay and Arayakandy, Sahil and Pal, Ritam and Kundan, Kautuk},
+  title         = {{LLM} Inference at the Edge: Mobile, {NPU}, and {GPU} Performance Efficiency Trade-offs Under Sustained Load},
+  year          = {2026},
+  month         = mar,
+  eprint        = {2603.23640},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.DC},
+  url           = {https://arxiv.org/abs/2603.23640},
+  urldate       = {2026-12-13},
+  note          = {arXiv:2603.23640v2 (v1 24 Mar 2026, v2 7 Jun 2026)}
+}
+
+@misc{videla2026anebook,
+  author       = {Videla, Alvaro},
+  title        = {The {Apple Neural Engine} Inference Book},
+  year         = {2026},
+  howpublished = {Web book},
+  url          = {https://alvaro-videla.com/ane-book/},
+  urldate      = {2026-12-13},
+  note         = {Chapters cited: 1 (ANE Empirical Laws), 3 (Quantization on ANE), 4 (Shard Sizing), 6 (RangeDim and Speculative Decode). Source: \url{https://github.com/videlalvaro/ane-book}. Accessed 2026-12-13}
+}
+
+@inproceedings{wu2026tmimi,
+  author        = {Wu, Haibin and Do, Bach Viet and Suda, Naveen and Chan, Julian and R, Madhavan C and Yang, Gene-Ping and Wu, Yi-Chiao and Kanda, Naoyuki and Adi, Yossef and Lei, Xin and Liu, Yue and Metze, Florian and Liu, Yuzong},
+  title         = {{T-Mimi}: A Transformer-based {Mimi} Decoder for Real-Time On-Phone {TTS}},
+  booktitle     = {ICASSP 2026 -- 2026 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)},
+  pages         = {16992--16996},
+  publisher     = {IEEE},
+  year          = {2026},
+  month         = may,
+  doi           = {10.1109/ICASSP55912.2026.11463729},
+  eprint        = {2601.20094},
+  archivePrefix = {arXiv},
+  primaryClass  = {eess.AS},
+  url           = {https://arxiv.org/abs/2601.20094},
+  urldate       = {2026-12-13},
+  note          = {arXiv:2601.20094v1, 27 Jan 2026}
+}
+
+@inproceedings{xu2025llmnpu,
+  author        = {Xu, Daliang and Zhang, Hao and Yang, Liming and Liu, Ruiqi and Huang, Gang and Xu, Mengwei and Liu, Xuanzhe},
+  title         = {Fast On-device {LLM} Inference with {NPUs}},
+  booktitle     = {Proceedings of the 30th ACM International Conference on Architectural Support for Programming Languages and Operating Systems, Volume 1},
+  series        = {ASPLOS '25},
+  pages         = {445--462},
+  address       = {Rotterdam, Netherlands},
+  publisher     = {Association for Computing Machinery},
+  year          = {2025},
+  month         = mar,
+  doi           = {10.1145/3669940.3707239},
+  eprint        = {2407.05858},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.AI},
+  url           = {https://arxiv.org/abs/2407.05858},
+  urldate       = {2026-12-13}
+}
+
+@misc{yemets2026applicability,
+  author        = {Yemets, Kyrylo and Yaroshevych, Andrii and Muryn, Victor and Khomenko, Ostap and Kryven, Pavlo and Kmet, Maksym and Shamrai, Maksym and Hirna, Mariya},
+  title         = {Evaluating the Applicability of {LLM} Inference Optimizations on {Apple Silicon}},
+  year          = {2026},
+  month         = oct,
+  eprint        = {2610.31479},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG},
+  url           = {https://arxiv.org/abs/2610.31479},
+  urldate       = {2026-12-13},
+  note          = {arXiv:2610.31479v1, 22 Oct 2026. Accepted at the NeurIPS 2026 Workshops on On-Device Intelligence and on SLMs for Agentic Systems (per arXiv comments)}
+}
+
+
+% ============================================================================
+% Other NPU stacks (Qualcomm, MediaTek, Intel, AMD, Hailo, Rockchip, Google) and application context
+% ============================================================================
+
+@misc{amd2025mlperfclient,
+  author       = {{Advanced Micro Devices, Inc.}},
+  title        = {Unlocking Peak {AI} Performance with {MLPerf Client} v1.0 on {AMD} {Ryzen AI} Processors},
+  year         = {2025},
+  month        = aug,
+  howpublished = {AMD Technical Articles and Blogs},
+  url          = {https://www.amd.com/en/developer/resources/technical-articles/2025/unlocking-peak-ai-performance-with-mlperf-client-on-ryzen-ai-.html},
+  urldate      = {2026-12-13},
+  note         = {Published 15 Aug 2025. Accessed 2026-12-13}
+}
+
+@misc{amd2026ryzenaillm,
+  author       = {{Advanced Micro Devices, Inc.}},
+  title        = {{LLM} Deployment Overview},
+  year         = {2026},
+  howpublished = {Ryzen AI Software 1.9.0 documentation},
+  url          = {https://ryzenai.docs.amd.com/en/latest/llm/overview.html},
+  urldate      = {2026-12-13},
+  note         = {Accessed 2026-12-13}
+}
+
+@misc{amd2026ryzenaioga,
+  author       = {{Advanced Micro Devices, Inc.}},
+  title        = {{OnnxRuntime GenAI} ({OGA}) Flow},
+  year         = {2026},
+  howpublished = {Ryzen AI Software 1.9.0 documentation},
+  url          = {https://ryzenai.docs.amd.com/en/latest/hybrid_oga.html},
+  urldate      = {2026-12-13},
+  note         = {Accessed 2026-12-13}
+}
+
+@misc{automotiveworld2025hailo10h,
+  author       = {{Hailo}},
+  title        = {{Hailo} announces general availability of {Hailo-10H} Edge {AI} accelerator with generative {AI} capabilities},
+  year         = {2025},
+  month        = jul,
+  howpublished = {Press release republished by Automotive World},
+  url          = {https://www.automotiveworld.com/news/hailo-announces-general-availability-of-hailo-10h-edge-ai-accelerator-with-generative-ai-capabilities/},
+  urldate      = {2026-12-13},
+  note         = {Published 22 Jul 2025. Accessed 2026-12-13}
+}
+
+@misc{automotiveworld2025lgcabin,
+  author       = {{Automotive World}},
+  title        = {{LG} partners with {Qualcomm} on {AI} cockpit platform},
+  year         = {2025},
+  month        = dec,
+  howpublished = {Automotive World (news)},
+  url          = {https://www.automotiveworld.com/news/lg-partners-with-qualcomm-on-ai-cockpit-platform/},
+  urldate      = {2026-12-13},
+  note         = {Published 11 Dec 2025. Accessed 2026-12-13}
+}
+
+@misc{executorch2024mediatekreadme,
+  author       = {{ExecuTorch contributors} and {MediaTek Inc.}},
+  title        = {{ExecuTorch} {MediaTek} examples: \texttt{examples/mediatek/README.md}},
+  year         = {2024},
+  month        = oct,
+  howpublished = {GitHub repository pytorch/executorch, tag v0.4.0},
+  url          = {https://github.com/pytorch/executorch/blob/v0.4.0/examples/mediatek/README.md},
+  urldate      = {2026-12-13},
+  note         = {Release v0.4.0 (18 Oct 2024); file last changed in commit 3553ade72358 (30 Sep 2024). Same text in the AOSP mirror platform/external/executorch at commit 2e1043b028b7 (17 Sep 2024). Accessed 2026-12-13}
+}
+
+@misc{executorch2025qnnllamav1,
+  author       = {{ExecuTorch contributors} and {Qualcomm Innovation Center, Inc.}},
+  title        = {{ExecuTorch} v1.0.0 {Qualcomm AI Engine Direct} {LLM} example: \texttt{examples/qualcomm/oss\_scripts/llama/README.md}},
+  year         = {2025},
+  month        = oct,
+  howpublished = {GitHub repository pytorch/executorch, tag v1.0.0},
+  url          = {https://github.com/pytorch/executorch/blob/v1.0.0/examples/qualcomm/oss_scripts/llama/README.md},
+  urldate      = {2026-12-13},
+  note         = {Release v1.0.0 (17 Oct 2025), release commit 8c84780911e7. Accessed 2026-12-13}
+}
+
+@misc{executorch2026qnnllama,
+  author       = {{ExecuTorch contributors} and {Qualcomm Innovation Center, Inc.}},
+  title        = {{ExecuTorch} {Qualcomm AI Engine Direct} {LLM} example: \texttt{examples/qualcomm/oss\_scripts/llama/README.md}},
+  year         = {2026},
+  howpublished = {GitHub repository pytorch/executorch},
+  url          = {https://github.com/pytorch/executorch/blob/1cece1f066872fd47f35327e04f7055303e660c6/examples/qualcomm/oss_scripts/llama/README.md},
+  urldate      = {2026-12-13},
+  note         = {File as of commit 1cece1f06687 (6 Dec 2026). Accessed 2026-12-13}
+}
+
+@misc{fastflowlm2025gemma3bench,
+  author       = {{FastFlowLM}},
+  title        = {{Gemma} 3: Performance and Efficiency Benchmarks},
+  year         = {2025},
+  howpublished = {FastFlowLM documentation},
+  url          = {https://fastflow-page.pages.dev/docs/benchmarks/gemma3_results/},
+  urldate      = {2026-12-13},
+  note         = {Results for FastFlowLM v0.9.20 on AMD Ryzen AI 7 350 with 32 GB DRAM. Accessed 2026-12-13}
+}
+
+@misc{fastflowlm2026repo,
+  author       = {{FastFlowLM contributors}},
+  title        = {{FastFlowLM}: {NPU}-first {LLM} runtime for {AMD} {Ryzen AI}},
+  year         = {2026},
+  howpublished = {GitHub repository ROCm/FastFlowLM (formerly FastFlowLM/FastFlowLM)},
+  url          = {https://github.com/ROCm/FastFlowLM/tree/f899ac25dd68b3ca730822153d710d525d5db784},
+  urldate      = {2026-12-13},
+  note         = {README at commit f899ac25dd68 (13 Dec 2026); version 1.0.17. Accessed 2026-12-13}
+}
+
+@misc{google2026litertlmnpu,
+  author       = {{Google AI Edge}},
+  title        = {Run {LLMs} using {LiteRT-LM} ({NPU} acceleration)},
+  year         = {2026},
+  howpublished = {Google for Developers documentation},
+  url          = {https://developers.google.com/edge/litert/next/litert_lm_npu},
+  urldate      = {2026-12-13},
+  note         = {Page last updated 2026-12-11 UTC. Accessed 2026-12-13}
+}
+
+@misc{intel2026openvinonpu,
+  author       = {{Intel Corporation}},
+  title        = {{OpenVINO} {GenAI} on {NPU}},
+  year         = {2026},
+  howpublished = {OpenVINO 2026 documentation},
+  url          = {https://docs.openvino.ai/2026/openvino-workflow-generative/inference-with-genai/inference-with-genai-on-npu.html},
+  urldate      = {2026-12-13},
+  note         = {Accessed 2026-12-13}
+}
+
+@misc{kowalski2026snapdragonxelite,
+  author       = {Kowalski, Pawe{\l}},
+  title        = {My Laptop Has an Unused {NPU}. {I} Want to Finally Find Out Whether It Can Be Useful},
+  year         = {2026},
+  month        = nov,
+  howpublished = {Personal blog},
+  url          = {https://pkowalski.com/local-llms-snapdragon-x-elite/},
+  urldate      = {2026-12-13},
+  note         = {Published 8 Nov 2026. Accessed 2026-12-13}
+}
+
+@misc{nevesdoamaral2024genie,
+  author       = {Neves do Amaral, Rodrigo Caruso},
+  title        = {How {Qualcomm} {Gen AI} Inference Extensions ({GENIE}) enable {NPU} {Gen AI} acceleration with {Qualcomm AI Hub}},
+  year         = {2024},
+  month        = dec,
+  howpublished = {Qualcomm Developer Blog},
+  url          = {https://www.qualcomm.com/developer/blog/2024/12/how-qualcomm-gen-ai-inference-extensions-enable-npu-gen-ai-acceleration-ai-hub},
+  urldate      = {2026-12-13},
+  note         = {Published 2 Dec 2024. Accessed 2026-12-13}
+}
+
+@misc{openvino2026issue37466,
+  author       = {{hemantho-r}},
+  title        = {[{Feature Request}]: Native {NPU} Dynamic Shapes for {VLMs} / Hybrid Models to Match {FastFlowLM} and {Qualcomm} {GENIE}},
+  year         = {2026},
+  month        = aug,
+  howpublished = {GitHub issue \#37466, openvinotoolkit/openvino},
+  url          = {https://github.com/openvinotoolkit/openvino/issues/37466},
+  urldate      = {2026-12-13},
+  note         = {Opened 17 Aug 2026; Intel reply (Zulkifli-Intel) 25 Aug 2026; closed as completed 18 Sep 2026. Accessed 2026-12-13}
+}
+
+@misc{qualcomm2026dragonwinggenai,
+  author       = {{Qualcomm Technologies, Inc.}},
+  title        = {Prepare a {GenAI} model using {AI Hub}},
+  year         = {2026},
+  howpublished = {Qualcomm Dragonwing Documentation, AI Developer Workflow},
+  url          = {https://dragonwingdocs.qualcomm.com/Key-Documents/AI-Developer-Workflow/topic/genai-prepare-ai-hub},
+  urldate      = {2026-12-13},
+  note         = {Accessed 2026-12-13}
+}
+
+@misc{qualcomm2026genietutorial,
+  author       = {{Qualcomm AI Hub}},
+  title        = {Run {LLMs} on {Genie} ({LLM} on {Genie} tutorial), {ai-hub-apps}},
+  year         = {2026},
+  howpublished = {GitHub repository qualcomm/ai-hub-apps (formerly quic/ai-hub-apps), \path{tutorials/llm_on_genie/README.md}},
+  url          = {https://github.com/qualcomm/ai-hub-apps/blob/922ea03e1cc2ecdada50139cbbc6d9c15b55a484/tutorials/llm_on_genie/README.md},
+  urldate      = {2026-12-13},
+  note         = {File as of commit 922ea03e1cc2 (17 Sep 2026). Accessed 2026-12-13}
+}
+
+@misc{qualcomm2026llama32card,
+  author       = {{Qualcomm AI Hub}},
+  title        = {{Llama-v3.2-3B-Instruct}: Optimized for {Qualcomm} Devices (model card)},
+  year         = {2026},
+  howpublished = {Hugging Face model repository qualcomm/Llama-v3.2-3B-Instruct},
+  url          = {https://huggingface.co/qualcomm/Llama-v3.2-3B-Instruct},
+  urldate      = {2026-12-13},
+  note         = {Repository revision 7b5a46ad2d5e, last modified 2 Dec 2026; references qai-hub-models v0.68.0. Accessed 2026-12-13}
+}
+
+@misc{qualcomm2026neutts2e,
+  author       = {{Qualcomm AI Hub}},
+  title        = {{NeuTTS-2E}: Optimized for {Qualcomm} Devices (model card)},
+  year         = {2026},
+  month        = nov,
+  howpublished = {Hugging Face model repository qualcomm/NeuTTS-2E},
+  url          = {https://huggingface.co/qualcomm/NeuTTS-2E},
+  urldate      = {2026-12-13},
+  note         = {Repository created 18 Nov 2026; revision edc90ff5fb4e, last modified 2 Dec 2026; references qai-hub-models v0.68.0. Accessed 2026-12-13}
+}
+
+@misc{radxa2026rkllmdeepseek,
+  author       = {{Radxa}},
+  title        = {{RKLLM} {DeepSeek-R1} ({ROCK 5B} application development documentation)},
+  year         = {2026},
+  howpublished = {Radxa Docs},
+  url          = {https://docs.radxa.com/en/rock5/rock5b/app-development/ai/rkllm-deepseek-r1},
+  urldate      = {2026-12-13},
+  note         = {Accessed 2026-12-13}
+}
+
+@misc{rockchip2026rknnllm,
+  author       = {{Rockchip Electronics Co., Ltd.}},
+  title        = {{RKNN-LLM} ({RKLLM}) software stack, release v1.3.1},
+  year         = {2026},
+  month        = sep,
+  howpublished = {GitHub repository airockchip/rknn-llm},
+  url          = {https://github.com/airockchip/rknn-llm/tree/f7390530443bf84f0394255a449d7cbe81e69d1c},
+  urldate      = {2026-12-13},
+  note         = {Commit f7390530443b ('release v1.3.1', 29 Sep 2026). Accessed 2026-12-13}
+}
+
+@misc{seeed2026rkbenchmark,
+  author       = {{Seeed Studio}},
+  title        = {{RK3576} and {RK3588} {LLM} and {VLM} Benchmarks},
+  year         = {2026},
+  month        = nov,
+  howpublished = {reComputer AI Lab tutorial},
+  url          = {https://sensecraft.seeed.cc/ai-lab/en/tutorials/rk/benchmark/rk3576-and-rk3588-llm-and-vlm-performance-benchmarks},
+  urldate      = {2026-12-13},
+  note         = {Last updated 2026-11-01. Accessed 2026-12-13}
+}
+
+@misc{vosco2025hailo10h,
+  author       = {Vosco, Niv},
+  title        = {Bringing Generative {AI} to the Edge: {LLM} on {Hailo-10H}},
+  year         = {2025},
+  month        = jul,
+  howpublished = {Hailo blog},
+  url          = {https://hailo.ai/blog/bringing-generative-ai-to-the-edge-llm-on-hailo-10h/},
+  urldate      = {2026-12-13},
+  note         = {Published 29 Jul 2025. Accessed 2026-12-13}
+}
+
+@misc{wang2025litertmediatek,
+  author       = {Wang, Lu and Arfaian, Arian and Boyer, Luke},
+  title        = {{MediaTek} {NPU} and {LiteRT}: Powering the next generation of on-device {AI}},
+  year         = {2025},
+  month        = dec,
+  howpublished = {Google Developers Blog},
+  url          = {https://developers.googleblog.com/en/mediatek-npu-and-litert-powering-the-next-generation-of-on-device-ai/},
+  urldate      = {2026-12-13},
+  note         = {Published 8 Dec 2025. Accessed 2026-12-13}
+}
+
+@misc{wang2025litertqualcomm,
+  author       = {Wang, Lu and Wang, Weiyi and Zhang, Andrew},
+  title        = {Unlocking Peak Performance on {Qualcomm} {NPU} with {LiteRT}},
+  year         = {2025},
+  month        = nov,
+  howpublished = {Google Developers Blog},
+  url          = {https://developers.googleblog.com/en/unlocking-peak-performance-on-qualcomm-npu-with-litert/},
+  urldate      = {2026-12-13},
+  note         = {Published 24 Nov 2025. Accessed 2026-12-13}
+}
+
+
+% ============================================================================
+% Added in the second review round -- checked online 2026-12-14
+% ============================================================================
+
+@misc{awsneuron2024rn,
+  author       = {{Amazon Web Services}},
+  title        = {Previous Release Notes ({Neuron} 2.x)},
+  year         = {2024},
+  howpublished = {AWS Neuron documentation, version 2.26.0},
+  url          = {https://awsdocs-neuron.readthedocs-hosted.com/en/v2.26.0/release-notes/prev/rn.html},
+  urldate      = {2026-12-14},
+  note         = {Neuron 2.18.0 (2024-04-01): auto-bucketing in PyTorch NeuronX and NeuronX Distributed; Neuron 2.20.0 (2024-09-16): bucketing in the Neuron vLLM integration, sequence-length autobucketing. Accessed 2026-12-14}
+}
+
+@misc{coremltools2024palettizationperf,
+  author       = {{Apple Inc.}},
+  title        = {Palettization Performance},
+  year         = {2024},
+  howpublished = {Guide to Core ML Tools (online documentation)},
+  url          = {https://apple.github.io/coremltools/docs-guides/source/opt-palettization-perf.html},
+  urldate      = {2026-12-14},
+  note         = {Accessed 2026-12-14}
+}
+
+@misc{neuralmagic2024calibration,
+  author       = {{Neural Magic}},
+  title        = {{LLM} Compression Calibration dataset},
+  year         = {2024},
+  howpublished = {Hugging Face dataset neuralmagic/LLM\_compression\_calibration},
+  url          = {https://huggingface.co/datasets/neuralmagic/LLM_compression_calibration},
+  urldate      = {2026-12-14},
+  note         = {Revision 85e4a40773bf (2024-06-27). No license tag. Accessed 2026-12-14}
+}
+
+% ============================================================================
+% PARTIALLY VERIFIED -- NOT ACTIVE. Do not cite without completing the check named in the reason.
+% ============================================================================
+
+% To activate an entry after checking it: remove the leading "%% " and change "(at)" to the at-sign.
+
+%% ---- apple2026appleintelligence
+%% Reason: Fetched on 2026-12-13; the fetch tool reported the section heading and that iPhone 15 Pro / Pro
+%%         Max are the oldest iPhones listed, but did not return the full list verbatim. Re-read the list
+%%         before quoting specific iPad/Mac requirements. Linked from the Foundation Models documentation
+%%         as the authoritative device list.
+%% (at)misc{apple2026appleintelligence,
+%%   author       = {{Apple Inc.}},
+%%   title        = {{Apple Intelligence}},
+%%   year         = {2026},
+%%   howpublished = {Apple website, section ``Apple Intelligence is compatible with these devices''},
+%%   url          = {https://www.apple.com/apple-intelligence/},
+%%   urldate      = {2026-12-13},
+%%   note         = {Living page. Accessed 2026-12-13}
+%% }
+
+%% ---- apple2026macbookprom6
+%% Reason: Fetched the primary page on 2026-12-13: headline, date and the 13x / 1.3x phrases confirmed. Not
+%%         confirmed: the exact baseline of the 13x figure (the notes say 13-inch MacBook Pro with M1) and
+%%         that the 1.3x-vs-M5 bullet refers specifically to LLM time to first token; read the bullet list
+%%         before quoting comparisons.
+%% (at)misc{apple2026macbookprom6,
+%%   author       = {{Apple Inc.}},
+%%   title        = {{Apple} introduces the new 14-inch {MacBook Pro} with {M6}},
+%%   year         = {2026},
+%%   month        = oct,
+%%   howpublished = {Apple Newsroom press release},
+%%   url          = {https://www.apple.com/newsroom/2026/10/apple-introduces-the-new-14-inch-macbook-pro-with-m6/},
+%%   urldate      = {2026-12-13},
+%%   note         = {Published 27 October 2026. Accessed 2026-12-13}
+%% }
+
+%% ---- appleforums2026coreai
+%% Reason: Topic index fetched on 2026-12-13: thread titles, IDs and month labels confirmed. Only thread
+%%         832025 was additionally opened: the single Apple reply merely marks it a duplicate of thread
+%%         831967 (not fetched), so the 'may run on the GPU' statement is the poster's inference from a GPU
+%%         spike. Threads 856999, 861732, 832048, 832116 and 836741 were NOT opened (HTTP 429 rate
+%%         limiting); details attributed to them in the notes (exit status 139, FB numbers, 'removed text
+%%         models') come from the index summary only. Cite as anecdotal.
+%% (at)misc{appleforums2026coreai,
+%%   author       = {{Apple Developer Forums}},
+%%   title        = {Machine Learning \& {AI}: {Core AI} topic (thread index)},
+%%   year         = {2026},
+%%   howpublished = {Apple Developer Forums},
+%%   url          = {https://developer.apple.com/forums/topics/machine-learning-and-ai/machine-learning-and-ai-topic-core-ai},
+%%   urldate      = {2026-12-13},
+%%   note         = {Threads referenced: 856999 (coreai-build crashes for A-series Neural Engine targets since Xcode 27.2, FB25501691), 832025 (Compute unit specification for function runs), 861732 (Notes from shipping Core AI image and music generation in an App Store app), 832048, 832116, 836741. Accessed 2026-12-13}
+%% }
+
+%% ---- asghar2025onglass
+%% Reason: The page is a JavaScript app (direct fetch returned no body); content read only through the
+%%         WebFetch tool's small-model summary: headline, author (Ziad Asghar, SVP and GM XR), date and the
+%%         quoted phrases. Differences from the notes: the page says 'AWE USA' (not 'AWE 2025'), 'Llama 1B'
+%%         (not 'Llama 3.2 1B'), and that AR1+ Gen 1 is 26% smaller than the previous generation. Check
+%%         wording in a browser before quoting. Vendor marketing; peripheral.
+%% (at)misc{asghar2025onglass,
+%%   author       = {Asghar, Ziad},
+%%   title        = {A world's first on-glass {GenAI} demonstration: {Qualcomm}'s vision for the future of smart glasses},
+%%   year         = {2025},
+%%   month        = jun,
+%%   howpublished = {Qualcomm OnQ Blog},
+%%   url          = {https://www.qualcomm.com/news/onq/2025/06/a-worlds-first-on-glass-gen-ai-demo-qualcomms-vision-for-smart-glasses},
+%%   urldate      = {2026-12-13},
+%%   note         = {Published 10 Jun 2025. Accessed 2026-12-13}
+%% }
+
+%% ---- dent2025ar1plus
+%% Reason: Fetched the article directly: title, author (Steve Dent), date and the SLM sentence confirmed.
+%%         The notes' statements that 'only RayNeo X3 Pro was named as a device' and that Meta's then-
+%%         current glasses used the older AR1 Gen 1 were NOT found in the extracted text (RayNeo is named
+%%         in the Qualcomm OnQ post instead; Engadget says 28% smaller where OnQ says 26%). Secondary
+%%         press; prefer asghar2025onglass.
+%% (at)misc{dent2025ar1plus,
+%%   author       = {Dent, Steve},
+%%   title        = {{Qualcomm} says its new {AR1+ Gen 1} chip can handle {AI} directly on smart glasses},
+%%   year         = {2025},
+%%   month        = jun,
+%%   howpublished = {Engadget},
+%%   url          = {https://www.engadget.com/wearables/qualcomm-says-its-new-ar1-gen-1-chip-can-handle-ai-directly-on-smart-glasses-163002410.html},
+%%   urldate      = {2026-12-13},
+%%   note         = {Published 10 Jun 2025. Accessed 2026-12-13}
+%% }
+
+%% ---- executorch2025pr8134
+%% Reason: Fetched the PR page: title, author handle, opened 3 Feb 2025, merged by a maintainer on 5 Feb
+%%         2025, summary 'visualize KV cache update mechanism for better understanding'. The diff was not
+%%         read, so I did not confirm from the PR itself that it names both 'smart mask' and 'shift
+%%         pointer'; that both existed in the README by v0.6.0 is confirmed separately (see
+%%         executorch2025qnnllamav1). GitHub API was rate-limited; data comes from the HTML page.
+%% (at)misc{executorch2025pr8134,
+%%   author       = {{haowhsu-quic}},
+%%   title        = {{Qualcomm AI Engine Direct} -- documentation for {KV} cache update},
+%%   year         = {2025},
+%%   month        = feb,
+%%   howpublished = {GitHub pull request \#8134, pytorch/executorch},
+%%   url          = {https://github.com/pytorch/executorch/pull/8134},
+%%   urldate      = {2026-12-13},
+%%   note         = {Opened 3 Feb 2025 (on behalf of DannyYuyang-quic), merged 5 Feb 2025. Accessed 2026-12-13}
+%% }
+
+%% ---- executorch2025qnntutorial
+%% Reason: Fetched the page source: only the 'static Llama implementation' sentence is there. The notes'
+%%         further claim attributed to this page (two models exported, one for prefill padded to maximum
+%%         context and one for single-token decode; smart_mask/shift_pointer) is NOT on this page (no
+%%         matches for prefill, padded, smart mask, shift pointer). Use executorch2026qnnllama /
+%%         executorch2025qnnllamav1 for those facts. The H1 title is taken from the page's opening sentence
+%%         and is close but may not be character-exact.
+%% (at)misc{executorch2025qnntutorial,
+%%   author       = {{ExecuTorch contributors}},
+%%   title        = {Run {Llama 3 3B Instruct} on {Android} (with {Qualcomm AI Engine Direct} Backend)},
+%%   year         = {2025},
+%%   howpublished = {ExecuTorch 1.0 documentation (page source)},
+%%   url          = {https://docs.pytorch.org/executorch/1.0/_sources/llm/build-run-llama3-qualcomm-ai-engine-direct-backend.md.txt},
+%%   urldate      = {2026-12-13},
+%%   note         = {Accessed 2026-12-13}
+%% }
+
+%% ---- hailocommunity2026homeassistant
+%% Reason: Fetched the forum page; title, date (2026-04-09) and the Qwen2-VL-2B-Instruct.hef sentence
+%%         found. Poster identity and whether it is a community or Hailo-staff project were not
+%%         established. Forum post; low authority; peripheral.
+%% (at)misc{hailocommunity2026homeassistant,
+%%   author       = {{Hailo Community}},
+%%   title        = {{Hailo-10H} on {Home Assistant} -- Edge {AI} Home Automation},
+%%   year         = {2026},
+%%   month        = apr,
+%%   howpublished = {Hailo Community forum, Announcements},
+%%   url          = {https://community.hailo.ai/t/hailo-10h-on-home-assistant-edge-ai-home-automation/19082},
+%%   urldate      = {2026-12-13},
+%%   note         = {Posted 9 Apr 2026. Accessed 2026-12-13}
+%% }
+
+%% ---- laskaridis2024melting
+%% Reason: Bibliographic record confirmed via Crossref/doi.org (authors, MobiCom '24, pp. 890-907, DOI) and
+%%         its presence in the reference list of arXiv 2611.19101. The paper itself was not opened, so cite
+%%         it only as related work / venue example.
+%% (at)inproceedings{laskaridis2024melting,
+%%   author    = {Laskaridis, Stefanos and Katevas, Kleomenis and Minto, Lorenzo and Haddadi, Hamed},
+%%   title     = {{MELTing} Point: Mobile Evaluation of Language Transformers},
+%%   booktitle = {Proceedings of the 30th Annual International Conference on Mobile Computing and Networking},
+%%   series    = {ACM MobiCom '24},
+%%   pages     = {890--907},
+%%   publisher = {Association for Computing Machinery},
+%%   year      = {2024},
+%%   month     = dec,
+%%   doi       = {10.1145/3636534.3690668},
+%%   url       = {https://doi.org/10.1145/3636534.3690668},
+%%   urldate   = {2026-12-13}
+%% }
+
+%% ---- linuxgizmos2026geniatech
+%% Reason: Fetched the page; title and publication date confirmed; body details (specifications,
+%%         performance) not checked. Individual author not captured. Trade press; peripheral.
+%% (at)misc{linuxgizmos2026geniatech,
+%%   author       = {{LinuxGizmos}},
+%%   title        = {{Geniatech} Enables Local {LLM} Inference with {RK1828} and {Hailo-10} {M.2} {AI} Accelerators},
+%%   year         = {2026},
+%%   month        = oct,
+%%   howpublished = {LinuxGizmos.com},
+%%   url          = {https://linuxgizmos.com/geniatech-enables-local-llm-inference-with-rk1828-and-hailo-10-m-2-ai-accelerators/},
+%%   urldate      = {2026-12-13},
+%%   note         = {Published 14 Oct 2026. Accessed 2026-12-13}
+%% }
+
+%% ---- macpaw2026neuralengine
+%% Reason: Page fetched twice on 2026-12-13; the numbers above were confirmed. Not confirmable: any
+%%         publication date or author (the page has none), so the year 2026 is an inference. The page does
+%%         not state INT8 as the full ANE model's precision in prose; 'INT8' appears in a figure caption
+%%         ('Four FFN blocks of the model, INT8 weights') and a label 'ANE, INT8'. The notes' paraphrase
+%%         'roughly half the GPU's bandwidth' should be replaced by the page's '44 to 70 percent'. No code
+%%         link, no replication.
+%% (at)misc{macpaw2026neuralengine,
+%%   author       = {{MacPaw Research}},
+%%   title        = {{LLM} inference on the {Apple Neural Engine}: Energy-efficient local inference: {ANE}, {GPU} and heterogeneous execution},
+%%   year         = {2026},
+%%   howpublished = {Project web page},
+%%   url          = {https://research.macpaw.com/projects/neural-engine},
+%%   urldate      = {2026-12-13},
+%%   note         = {Undated page with no listed authors; year inferred from its use of Core AI in macOS 27; no code released. Accessed 2026-12-13}
+%% }
+
+%% ---- moon2025hybe
+%% Reason: Bibliographic record confirmed via Crossref (title, four authors, ISCA 2025 proceedings, pp.
+%%         808-820, DOI) and by its entry in the reference list of arXiv 2611.19101 (same title, pages).
+%%         Paper not opened; no technical claim should be attributed to it.
+%% (at)inproceedings{moon2025hybe,
+%%   author    = {Moon, Seungjae and Cha, Junseo and Park, Hyunjun and Kim, Joo-Young},
+%%   title     = {Hybe: {GPU-NPU} Hybrid System for Efficient {LLM} Inference with Million-Token Context Window},
+%%   booktitle = {Proceedings of the 52nd Annual International Symposium on Computer Architecture},
+%%   series    = {ISCA '25},
+%%   pages     = {808--820},
+%%   publisher = {Association for Computing Machinery},
+%%   year      = {2025},
+%%   month     = jun,
+%%   doi       = {10.1145/3695053.3731051},
+%%   url       = {https://doi.org/10.1145/3695053.3731051},
+%%   urldate   = {2026-12-13}
+%% }
+
+%% ---- samsung2026exynos2600
+%% Reason: Fetched the product page; the 2nm GAA and on-device AI positioning is there. NOT on this page:
+%%         Nota AI, 'Exynos AI Studio', Galaxy S26 or any LLM graph-structure detail; those claims came
+%%         from the SammyFans article, which could not be verified (see do_not_cite). Undated marketing
+%%         page.
+%% (at)misc{samsung2026exynos2600,
+%%   author       = {{Samsung Semiconductor}},
+%%   title        = {{Exynos 2600} Mobile Processor},
+%%   year         = {2026},
+%%   howpublished = {Product page},
+%%   url          = {https://semiconductor.samsung.com/processor/mobile-processor/exynos-2600/},
+%%   urldate      = {2026-12-13},
+%%   note         = {Accessed 2026-12-13}
+%% }
+
+%% ---- statcounter2026ios
+%% Reason: Fetched on 2026-12-13; the November 2026 chart values above were read from the page. The notes'
+%%         figures of 2.41% (September 2026) and 13.23% (October 2026) were NOT confirmed (the page now
+%%         shows November) and should not be cited. Because 20% of versions are unlisted, do not state
+%%         '35.5% of iPhones run iOS 27' as an exact share; say 'at least 35.5% among itemised versions'.
+%% (at)misc{statcounter2026ios,
+%%   author       = {{Statcounter}},
+%%   title        = {{iOS} Version Market Share Worldwide, {November} 2026},
+%%   year         = {2026},
+%%   month        = nov,
+%%   howpublished = {Statcounter Global Stats (web page)},
+%%   url          = {https://gs.statcounter.com/ios-version-market-share/all/},
+%%   urldate      = {2026-12-13},
+%%   note         = {Living page; only the six most common point versions are itemised. Accessed 2026-12-13}
+%% }
+
+%% ---- thebasedcapital2026aneinfer
+%% Reason: README (first ~70 lines) and LICENSE fetched on 2026-12-13; repo metadata from the GitHub API
+%%         (created 2026-03-05, pushed 2026-10-02, MIT, 39 stars). The notes had this only from search
+%%         snippets. The README contains unverifiable priority claims ('first implementation', 'first
+%%         public success'); do not repeat them. Numbers are self-reported by a pseudonymous author and
+%%         were not checked further.
+%% (at)misc{thebasedcapital2026aneinfer,
+%%   author       = {{thebasedcapital}},
+%%   title        = {ane-infer: {Apple Neural Engine} ({ANE}) {LLM} inference engine},
+%%   year         = {2026},
+%%   howpublished = {GitHub repository},
+%%   url          = {https://github.com/thebasedcapital/ane-infer},
+%%   urldate      = {2026-12-13},
+%%   note         = {HEAD 7d93fddf6ef05598cc29a4ec132d1922540b1b9b on 2026-12-13. MIT license. Self-reported, pseudonymous. Accessed 2026-12-13}
+%% }
+
+%% ---- wang2024dynamicstaticforum
+%% Reason: Fetched the thread; title, category, poster handle and dates (first post 2024-08-24, reply
+%%         2024-08-26) confirmed; the content of the question and answer was not analysed. Forum thread;
+%%         cite only as dated context, if at all.
+%% (at)misc{wang2024dynamicstaticforum,
+%%   author       = {{chenghua\_wang}},
+%%   title        = {Support of Dynamic and Static Shape in One Module},
+%%   year         = {2024},
+%%   month        = aug,
+%%   howpublished = {PyTorch Forums, ExecuTorch category},
+%%   url          = {https://discuss.pytorch.org/t/support-of-dynamic-and-static-shape-in-one-module/208561},
+%%   urldate      = {2026-12-13},
+%%   note         = {Posted 24 Aug 2024. Accessed 2026-12-13}
+%% }
+
+%% ---- wwdc2026mlailab
+%% Reason: Fetched on 2026-12-13. The passages exist but the transcript is auto-generated with recognition
+%%         errors ('choreographing' for Core ML, 'core I' for Core AI), so the quotes cannot be reproduced
+%%         verbatim as clean text; the MLCommons issue quotes a cleaned-up version. Quote with
+%%         '[sic]'/paraphrase, or cite via mlcommons2026coreai. Participants appear by first name only.
+%% (at)misc{wwdc2026mlailab,
+%%   author       = {{Apple Inc.}},
+%%   title        = {Machine Learning \& {AI} Group Lab},
+%%   year         = {2026},
+%%   month        = jun,
+%%   howpublished = {WWDC26, video 8016 (auto-generated transcript)},
+%%   url          = {https://developer.apple.com/videos/play/wwdc2026/8016/},
+%%   urldate      = {2026-12-13},
+%%   note         = {Accessed 2026-12-13}
+%% }
+
+%% ---- zhang2026siliconbench
+%% Reason: Fetched the NeurIPS virtual-site page: title, five authors, poster slot Fri 11 Dec 2026 and
+%%         abstract confirmed. The title in the research notes ('... for LLM Inference on Apple Silicon')
+%%         is wrong; the page title is as given here. Track (main vs Evaluations and Datasets) and
+%%         proceedings details could not be determined from the page; no paper PDF was read.
+%% (at)misc{zhang2026siliconbench,
+%%   author       = {Zhang, Ranran Haoran and Fan, Aysa and Correia, David M. and Cheema, Alex and Zhang, Rui},
+%%   title        = {{SiliconBench}: Speed, Memory, and Fidelity for {LLM} Serving on Unified-Memory Desktops},
+%%   year         = {2026},
+%%   month        = dec,
+%%   howpublished = {Poster, Advances in Neural Information Processing Systems (NeurIPS 2026)},
+%%   url          = {https://neurips.cc/virtual/2026/poster/139658},
+%%   urldate      = {2026-12-13},
+%%   note         = {Accessed 2026-12-13}
+%% }
+
+%% ---- zhu2026multicore
+%% Reason: arXiv abs page fetched (v2 title '... using WaferAI-SIM', four authors, journal ref IEEE TCAD
+%%         2026, DOI 10.1109/TCAD.2026.3719164); v1 abs page confirms the earlier title used in the notes.
+%%         The DOI record (Crossref) gives a third title variant ('... using ArguSim') and adds a fifth
+%%         author (Chen, Haibo). The BibTeX follows the DOI record; title/author list differ between arXiv
+%%         and the journal record, so check the final published version before camera-ready. Abstract only;
+%%         Jang et al.'s reference list confirmed to cite the v1 title.
+%% (at)article{zhu2026multicore,
+%%   author        = {Zhu, Tianhao and Feng, Dahu and Feng, Erhu and Xia, Yubin and Chen, Haibo},
+%%   title         = {Systematic Exploration of Multi-core Architectures for Efficient {LLM} Serving using {ArguSim}},
+%%   journal       = {IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems},
+%%   publisher     = {IEEE},
+%%   year          = {2026},
+%%   doi           = {10.1109/TCAD.2026.3719164},
+%%   eprint        = {2510.05632},
+%%   archivePrefix = {arXiv},
+%%   primaryClass  = {cs.AR},
+%%   url           = {https://arxiv.org/abs/2510.05632},
+%%   urldate       = {2026-12-13},
+%%   note          = {Early access. arXiv v1 (7 Oct 2025) titled ``From Principles to Practice: A Systematic Study of LLM Serving on Multi-core NPUs''; arXiv v2 (28 Sep 2026) titled ``... using WaferAI-SIM''}
+%% }

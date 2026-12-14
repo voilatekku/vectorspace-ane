@@ -1,0 +1,272 @@
+% supplement.tex -- Supporting Information (S1--S5) of
+% "Context Buckets for LLM Decoding on the Apple Neural Engine through Public Core ML APIs:
+%  An Experience Report and a Functional Audit". Build: make supplement (writes build/supplement.pdf).
+% The claim, source and prov comments follow the rules of the main text (paper/README.md);
+% make check scans this file as well.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xurl}
+\let\xurlUrlBreaks\UrlBreaks
+\def\UrlBreaks{\do\.\do\@\do\\\do\/\do\!\do\_\do\|\do\;\do\>\do\]\do\)\do\,\do\?\do\&\do\'\do+\do\=\do\#\do\-}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{caption}
+\captionsetup[table]{position=top,skip=6pt}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\bibsep}{2pt plus 1pt}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\hypersetup{pdftitle={Supporting Information: Context Buckets for LLM Decoding on the Apple Neural Engine
+  through Public Core ML APIs}, pdfauthor={Ziqian Wang}}
+
+\title{Supporting Information for ``Context Buckets for LLM Decoding on the Apple Neural Engine through
+Public Core~ML APIs: An Experience Report and a Functional Audit''}
+\author{Ziqian Wang\\[2pt]
+  \normalsize VoilaTech K.K., Japan\\[2pt]
+  \normalsize Corresponding author: \href{mailto:ziqian.wang@voilatech.co.jp}{\texttt{ziqian.wang@voilatech.co.jp}}}
+\date{Preprint, 2026-12-14}
+
+\begin{document}
+\maketitle
+
+\noindent This document holds detail moved out of the main text. Section and equation numbers without an
+``S'' refer to the main paper. Every 2025 number here comes from a ledger claim that is not
+do-not-quote (\path{data/claims.json}, readable form \path{data/LEDGER.md}) and carries its caveats there;
+the general caveats of Section~7.1 of the paper apply throughout: single readings, units inferred where
+marked, devices as in Section~6.1, placement statements as plans or unrecorded observations.
+
+\section{Metric and unit definitions}\label{sec:s-metrics}
+
+Table~\ref{tab:method-metrics} defines every metric and unit reading used in Section~7 of the paper.
+
+\begin{table}[htb]
+\caption{Metric and unit definitions for the 2025 records (from the runtime source, the tester app
+and \protect\path{data/README.md}). U1, U2, X1, X2, P1--P4 are the rule names used in the ledger.}
+\label{tab:method-metrics}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Term & Definition and caveats \\
+\midrule
+TTFT & \texttt{VSTimer.secondsToSecondToken}, which despite its name times the first token: from the call
+  of \texttt{respond} until the first generated token, produced by the prefill pass, is handed to the
+  consumer. Includes tokenization, any decoder swap, the whole prefill and sampling; excludes model loading,
+  first-load compilation and 30 warm-up predictions. \\ % claim: metric-ttft-definition
+tokens/s & $1/$ mean interval between consecutive token deliveries; over all tokens until 2025-11-10,
+  afterwards skipping the first 10 when more than 13 were delivered. The July 2025 context table used
+  the all-token mean; the rule behind the undated Mac screenshots is unknown. With one-token look-ahead,
+  intervals equal compute time only if the consumer is not slower. \\ % claim: metric-tps-definition
+MLX figures & from the app's MLX backend with its own clock; rests on an earlier analysis of an app
+  repository that is not released; not re-verified. \\ % claim: metric-mlx-different-clock
+U1 & unitless hand-note latencies read as ms per prediction: the tester app multiplies seconds by 1000
+  and prints ``ms'', and its ``App'' figures match adjacent un-prefixed ones (18.91 vs 18.35; 5.74 vs
+  5.77; 23.8 vs 25.00). \\ % claim: metric-units-inferred
+U2 & tool behind un-prefixed figures not written (presumed Xcode report medians); ``App'' figures are
+  the mean of 50 predictions after one warm-up (label says 20) and imply an iOS device. \\ % source: data/README.md U2
+X1, X2 & Xcode samples have no unit field and are read as seconds. Reading each iteration's first load
+  as on-device compilation and the repeat loads as cache hits is an interpretation. The
+  ``steady-state median'' drops each iteration's first prediction; complete reports only. \\ % source: data/README.md X1, X2
+Pressure test & 1 to 30 copies loaded with CPU+NE and \texttt{reshapeFrequency = .frequent}; the largest
+  count that survived was recorded, so 30 is a lower bound. Before 2025-08-18, which covers every recorded
+  count, no state was kept per copy. The increased-memory-limit and extended-virtual-addressing
+  entitlements affect counts. \\ % source: data/README.md D-pressure; tools/model-tester/README.md; PROVENANCE.md 3.2 b548608
+Perplexity (P1--P4) & per conversation, $\exp$ of the mean cross-entropy over the Qwen chat template
+  (thinking disabled); median and mean over conversations; first 100 conversations of the
+  \texttt{train} split of \texttt{neuralmagic/LLM\_compression\_calibration}
+  \citep{neuralmagic2024calibration}, the palettizer's calibration split (not held out). Swift rows:
+  converted model through the Swift runtime on the Mac (inferred from the test log), timed-out
+  conversations dropped. One run is paired (94 of 100). \\ % source: data/README.md P1--P4
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+\section{Observation detail (2025 records)}\label{sec:s-observations}
+
+\paragraph{Operations (Section 7.5).} Three \texttt{nn.Linear} QKV projections were not placed on the ANE,
+whereas the same projections as 1$\times$1 Conv2d were (how this was observed is not recorded); % claim: ops-linear-qkv-not-on-ane
+for the whole MLP, both forms gave similar ANE readings. % claim: ops-mlp-conv-vs-linear
+The full-sequence $QK^{\top}$ product at 4000 tokens took 27.83 on the ANE as an einsum, 37.53 as
+\texttt{torch.matmul} and 12.48 split per head (ms, inferred; layouts differ). % claim: ops-qk-product-prefill
+A 28-layer stack at one token took 18.91~ms (inferred) on the ANE and 5.74 with 4-bit palettization, a
+ratio of 3.3; % claim: ops-28-layer-stack
+the rotary multiply left one layer's ANE reading unchanged. % claim: ops-rope-free
+
+\paragraph{Attention variants (Section 7.6).} One layer with a 2000-token prefill (device and model not
+written) took 81 with stacked heads, 59--61 with heads split in groups of 1 to 8, 88 and 88.65 split with
+the fused scaled-dot-product operation, and 87 for a variant labeled ``option2'' (ms, inferred; the labels
+are the author's, see the decoding key in \path{data/README.md}). % claim: attention-variants-prefill-2000
+The 4000-token rows of the first attention table are not used, because their labels appear swapped. % claim: attention-single-layer-4000-labels
+
+\paragraph{Palettization (Section 7.7).} The whole 28-layer 0.6B model with head took 7.65~ms (inferred)
+per decode step at sequence 127 with 6-bit palettization in the tester app (device uncertain; model
+inferred). % claim: palettization-full-model-06b
+One Qwen3-4B layer on the Mac took 3.75~ms (inferred) unpalettized and 1.55 at 4 bits, while 4-bit
+linear weight quantization failed with load error $-14$ (labels decoded by analogy). % claim: palettization-4b-single-layer-mac
+Vector palettization did not run on the ANE in the one test, whose configuration is not written. % claim: palettization-cluster-dim
+Per-block integer weights are reported to give wrong results on the ANE under Core AI
+\citep{coreaimodels2026issue279}, and Apple's 2026 rules advise against them \citep{apple2026nerules}; our
+load failure is a different symptom on a different toolchain.
+
+\paragraph{Compile, load and memory (Section 7.8).} The instance counts of Figure~6b are inferred from the
+column name ``memoryN'', follow the pressure test's largest-survivor rule, count instances without a
+retained state, and come from an app with increased-memory entitlements (Table~\ref{tab:method-metrics}). % claim: load-enumerated-shapes-instance-count
+A converter comment written before the final architecture records that on the Mac sets of 2 to 8 lengths up
+to 16,000 loaded, more shapes lengthening the first load (no figures). % claim: load-more-shapes-longer-first-load-mac
+One record puts wired memory at 1.05 times the model size (model and device not written). % claim: memory-wired-vs-model-size
+Load figures of unknown unit, paired memory figures and other undecoded values are published in the
+ledger but not interpreted. % claim: load-time-unit-unknown, memory-wired-pairs-undecoded, limits-undecoded-values
+
+\section{Core AI, technique by technique}\label{sec:s-coreai}
+
+Table~\ref{tab:coreai} sets each 2025 technique against Apple's Core AI recipe; Section~9.1 of the paper
+discusses the main differences.
+
+\begin{table}[htb]
+\caption{What Core AI (OS~27+, 2026) changes on the ANE for each 2025 technique, from Apple's
+documentation and repository as of December 2026. Third-party statements are self-reported. No row
+compares performance.}
+\label{tab:coreai}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.21\linewidth}@{}}
+\toprule
+2025 technique & Under Core AI on the ANE & Consequence \\
+\midrule
+Buckets as enumerated shapes; distinct shape tuples; coremltools hand-edit
+  & ladder of static functions (cache length from 256, doubling; query lengths 8/16/64) generated from
+    one dynamic export; the engine picks a rung \citep{apple2026coreaimodels,apple2026nerules}
+  & obsolete as code; the concept is the official form \\
+\addlinespace[1.5pt]
+Hop without cache copy
+  & the static engine binds a cache allocated at the maximum context as one buffer for all buckets, or
+    re-lays out per-bucket states on a bucket change \citep{apple2026coreaimodels}
+  & same idea, 2026 \\
+\addlinespace[1.5pt]
+Separate prefill and ext packages
+  & \texttt{prompt\_opt} and \texttt{extend} functions in one asset \citep{apple2026coreaimodels};
+    one resident weight copy across entry points \citep{anemllforge2026multifunctionmemory}
+  & obsolete \\
+\addlinespace[1.5pt]
+Read-only decoders; writer models sharing one \texttt{MLState}
+  & ANE rule: graphs contain no KV writes and return new keys and values, which the caller writes outside
+    the graph \citep{apple2026nerules}; on the GPU the rules prescribe a stateful export wrapper
+    (\texttt{register\_buffer}) \citep{apple2026nerules}
+  & the split is the official ANE pattern; our writer is a Core ML model instead of host code \\
+\addlinespace[1.5pt]
+Runtime loop, sampling, chat templates
+  & \texttt{CoreAILanguageModel} in a Foundation Models session \citep{apple2026fmcoreaisession}
+  & obsolete on OS~27+ \\
+\addlinespace[1.5pt]
+Layer chunks; three-way head
+  & not part of the recipe in the sources we read; specialization segments the graph
+    \citep{wwdc2026meetcoreai}; third-party runtimes chunk again
+    \citep{vakharwala2026anemone,anemllforge2026multifunctionmemory}
+  & still relevant where one program fails \\
+\addlinespace[1.5pt]
+Palettization (Routes A and B)
+  & 4-bit palettization with groups of 32 is the iOS default \citep{apple2026coreaimodels};
+    per-block integer weights reported wrong on the ANE \citep{coreaimodels2026issue279,apple2026nerules}
+  & unchanged \\
+\addlinespace[1.5pt]
+fp16, static shapes, per-head attention
+  & still required; no fused attention path \citep{apple2026nerules}
+  & unchanged \\
+\addlinespace[1.5pt]
+True $-\infty$ masks
+  & masks filled with $-40000$ \citep{apple2026nerules}
+  & our masks deviate from the rules \\
+\addlinespace[1.5pt]
+Rotary tables computed in the graph from fp16 positions
+  & cosine and sine precomputed outside the model and passed as inputs \citep{apple2026nerules}
+  & our tables lose accuracy at long contexts \\
+\addlinespace[1.5pt]
+Log-domain RMSNorm
+  & a max-abs RMSNorm primitive in Apple's iOS primitives \citep{apple2026coreaimodels}; on the Core ML
+    path, coremltools~9.0 prescales \texttt{rms\_norm} by max-abs \citep{coremltools2025v90}
+  & addressed by other forms \\
+\addlinespace[1.5pt]
+Availability (iOS~18 / macOS~15 and later)
+  & OS~27+ only \citep{apple2026coreai}; ahead-of-time compilation for A17 Pro / M1 and later
+    \citep{apple2026coreaiaot}
+  & Core ML path remains for iOS~18--26 / macOS~15--26 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Design detail}\label{sec:s-design}
+
+\subsection{Distinct shape tuples and the coremltools hand-edit}\label{subsec:s-tuples}
+
+coremltools~8.x removes repeated shapes from an input's enumerated list
+(\path{models/neural_network/flexible_shape_utils.py} \citep{apple2017coremltools}; \path{converter/README.md}).
+Our notes do not say why lists aligned entry by entry were thought necessary. The guide's requirement of
+equal shape counts across inputs \citep{coremltools2024flexibleinputs} would by itself explain it (whether
+unequal counts fail to load was not tested); the further assumption that the $n$-th shapes of all inputs are
+paired was contradicted by a 2026 check on macOS 26.5.2, in which a two-input model accepted every cross
+combination. The July 2025 converter instead hand-edited the installed coremltools file to keep repeated
+shapes (Section~8.4, item~(c)); the final ``index game'' makes every list duplicate-free, so stock coremltools
+writes it unchanged (Section~5.1).
+% source: converter/README.md "The coremltools hand-edit is not needed any more"; converter/TESTED_VERSIONS.md 5
+
+\subsection{Log-domain RMSNorm}\label{subsec:s-norm}
+
+Above the floor, $|x_i| = e^{\ell_i}$ and $\log \mathrm{RMS}(x) = \tfrac12(\mathrm{LSE}_j(2\ell_j) - \log H)$,
+so the log form of Section~4.8 equals the plain RMSNorm with $\epsilon = 0$; since $\ell_j$ lies between about
+$-11.5$ and $11.1$, every intermediate stays small. The July 2025 snapshot has the log form beside a plain
+form guarded by active clamps, which the final code comments out. The plain formula was not tested between
+input standard deviations 1 and 300, so the accumulation case of the overflow condition in Section~4.8 is untested. The log form's
+error of 0.15--0.61\,\% of the largest output is several times the fp16 unit roundoff, because rounding of
+$\log|x|$ turns into relative error, and the Core ML fp16 test most likely ran on the CPU (audit table of Section~8 of the
+paper). The form was never compared with other fp16-safe forms: coremltools~9.0 applies a max-abs prescale
+to \texttt{torch} \texttt{rms\_norm} automatically \citep{coremltools2025v90}, and Apple's primitives use
+another \citep{apple2026coreaimodels}.
+% source: converter/TESTED_VERSIONS.md 5 (RMSNorm)
+
+\subsection{Palettization routes}\label{subsec:s-palettization}
+
+Route~A leaves tensors under 512 elements dense; when its bit width was set to 8 is not recorded. Route~B
+uses groups of 35, 35 and 46 rows for the three head pieces, because coremltools leaves dense, with a
+warning, any weight whose row count the group size does not divide ($50{,}645 = 35 \times 1{,}447$;
+$50{,}646 = 46 \times 1{,}101$). The embedding is converted dense and then re-expressed as a look-up table
+of its distinct values per channel group, which succeeds only if it was palettized in PyTorch.
+% source: quantization/README.md; converter/src/anefactory/converter.py
+
+\subsection{Rotary positions in fp16}\label{subsec:s-rotary}
+
+Up to position 2048 the fp16 position ids are exact, but the rotary angles formed in the graph still lose
+accuracy with position: by arithmetic, for Qwen3's rotary base of $10^6$ and $d_h = 128$, and assuming the
+product is rounded to fp16, the high-frequency pairs after the first are off by up to about 0.3~rad at
+position 1000. Above 2048 the ids themselves round (2049 is read as 2048; above 4096, to multiples of 4), so
+neighboring tokens share a rotary position and the errors exceed 1~rad, inside the 2500--8000 buckets that
+were exported.
+% source: converter/src/anefactory/ne_models.py (rotary tables); arithmetic
+
+\section{Other NPU stacks}\label{sec:s-npus}
+
+Every NPU language-model toolchain in the vendor documentation we read (December 2026) compiles
+fixed-shape graphs ahead of time, separates a multi-token prefill graph from a one-token decode graph,
+fixes a maximum context, and uses low-bit weights
+\citep{executorch2026qnnllama,qualcomm2026neutts2e,intel2026openvinonpu,executorch2024mediatekreadme,google2026litertlmnpu,rockchip2026rknnllm,vosco2025hailo10h,amd2026ryzenaioga};
+where the sources say so, the cache is updated outside the main graph
+\citep{executorch2026qnnllama,executorch2025qnnllamav1,fei2024nitro} and large models are sharded or
+chunked \citep{executorch2026qnnllama,nevesdoamaral2024genie,executorch2024mediatekreadme}. Most mobile stacks
+use one fixed context; buckets appear in mobile research systems, as fixed-size prompt chunks or
+standard-size graphs \citep{xu2025llmnpu,chen2025heteroinfer}, in LiteRT-LM's Core AI file for the ANE
+\citep{google2026litertlmnpu}, and as standard practice on datacenter accelerators
+\citep{awsneuron2024rn,park2026lens}. A Snapdragon study reports decode throughput falling as the
+configured context grows \citep{cai2026npuready}, the cost buckets avoid. We found no counterpart for the
+measures specific to the ANE and to fp16 activations, the LM-head split and the log-domain norm, in stacks
+with 8-bit or 16-bit integer activations \citep{executorch2026qnnllama,rockchip2026rknnllm,vosco2025hailo10h}.
+Nothing in this section was run.
+
+\renewcommand{\bibfont}{\small\raggedright}
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+\end{document}

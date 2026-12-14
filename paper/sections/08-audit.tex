@@ -1,0 +1,208 @@
+\section{A 2026 functional reproducibility audit}\label{sec:audit}
+
+\subsection{Scope}\label{subsec:audit-scope}
+
+In 2026 we audited the released converter for correctness only; nothing was timed.
+% source: converter/TESTED_VERSIONS.md (introduction)
+It can establish that the converted graphs compute the intended function where they ran and that the
+protocol of Section~\ref{sec:design}, bucket hops included, reproduces a reference model through Core ML;
+it establishes nothing about the 2025 speeds, iOS, macOS~15, long contexts or trained checkpoints
+(Section~\ref{subsec:audit-limits}).
+
+\subsection{Setup}\label{subsec:audit-setup}
+
+The audit ran the converter's pytest suite on an Apple M5 under macOS 26.5.2 with coremltools 8.3.0
+\citep{apple2017coremltools}, torch 2.7.1 \citep{paszke2019pytorch}, transformers 4.53.2
+\citep{wolf2020transformers} and numpy 2.2.6.
+% source: converter/TESTED_VERSIONS.md "Environment of the test run"
+The test model has the Qwen3 architecture \citep{yang2025qwen3} with random weights (vocabulary 331,
+hidden size 64, four layers, two KV heads, seed 0), converted with buckets \texttt{[64, 128, 256]} and two
+chunks of two layers. It needs no download, and its logits spread over about $\pm 6$, which makes absolute
+errors meaningful. The reference is the transformers \texttt{Qwen3ForCausalLM} in float32.
+% source: converter/TESTED_VERSIONS.md "Test model"
+The Python port of the runtime protocol (Section~\ref{subsec:impl-converter}) drives the artifacts in a
+\emph{forced} stream (reference tokens fed, every step compared) and a \emph{free} stream (own tokens fed
+back). ``NE'' requests CPU+NE as the Swift runtime does; ``CPU'' runs the decode models CPU-only. Placement
+statements below are Core ML's preferred device per operation from \texttt{MLComputePlan}
+\citep{coremltools2024v81}, a plan rather than a trace.
+% source: converter/TESTED_VERSIONS.md "Test model", section 5 "Compute plan"
+
+\subsection{Results}\label{subsec:audit-results}
+
+Table~\ref{tab:audit} gives the results of the run of 2026-12-14 with the release defaults; they equal
+those of an earlier run before the defaults changed, except one compute-plan count that follows the
+exported writer.
+% source: converter/TESTED_VERSIONS.md (introduction), "Run of 2026-12-14"
+
+\begin{table}[tbp]
+\centering
+\caption{Functional audit, December 2026 (Apple M5, macOS 26.5.2, coremltools 8.3.0; tiny random-weight
+Qwen3; float32 Hugging Face reference). Correctness only; nothing was timed.}
+\label{tab:audit}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X l l c@{}}
+\toprule
+Case & CPU: max err; forced & NE: max err; forced & \S \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{(1) Whole pipeline, release defaults (exact mask, \texttt{where} writer)}} \\
+5 tokens, bucket 64 & 0.0516; 8/8 & 0.0970; 7/8 & 1 \\ % source: converter/TESTED_VERSIONS.md §1
+40 tokens, bucket 64 & 0.0671; 8/8 & 0.0695; 8/8 & 1 \\ % source: converter/TESTED_VERSIONS.md §1
+70 tokens, bucket 128 & 0.0625; 8/8 & 0.0807; 8/8 & 1 \\ % source: converter/TESTED_VERSIONS.md §1
+150 tokens, bucket 256 & 0.1755; 8/8 & 0.1755; 8/8 & 1 \\ % source: converter/TESTED_VERSIONS.md §1
+60 tokens, hop 64$\to$128 & 0.0670; 10/10 & 0.0985; 10/10 & 1 \\ % source: converter/TESTED_VERSIONS.md §1
+124 tokens, hop 128$\to$256 & 0.0677; 10/10 & 0.0869; 10/10 & 1 \\ % source: converter/TESTED_VERSIONS.md §1
+Float32 emulation (6 cases) & \multicolumn{2}{l}{0.0059--0.0661; all tokens agree} & 1 \\ % source: converter/TESTED_VERSIONS.md §1
+\midrule
+\multicolumn{4}{@{}l}{\emph{(2) Variants, release defaults}} \\
+Separate head; compiled (4) & -- & 0.0707--0.0985; all & 2 \\ % source: converter/TESTED_VERSIONS.md §2
+8-bit Route A$^{a}$ (4) & -- & 0.1971--0.2937; all & 2 \\ % source: converter/TESTED_VERSIONS.md §2
+\midrule
+\multicolumn{4}{@{}l}{\emph{(3) 2025 configuration (\texttt{reproduce2025}: original mask, \texttt{slice\_update} writer)}} \\
+Prefill vs.\ emulation & 0.023--0.162 & 0.040--0.162 & 3 \\ % source: converter/TESTED_VERSIONS.md §3
+Original mask vs.\ ref.$^{b}$ & 1.47--4.82; 3/8--7/10 & 1.45--4.85; 3/8--7/10 & 3 \\ % source: converter/TESTED_VERSIONS.md §3
+\texttt{slice\_update} decode$^{c}$ & \multicolumn{2}{>{\raggedright\arraybackslash}p{0.58\textwidth}}{0.036, 0.038, then 0.608--3.536 (NE within 0.02); probe reads \texttt{[8,0,0,0,0,0,0,0]}, not \texttt{[1,0,3,0,0,6,0,8]}} & 3 \\ % source: converter/TESTED_VERSIONS.md §3
+\midrule
+\multicolumn{4}{@{}l}{\emph{(4) Building blocks, canaries and reliability}} \\
+RMSNorm, log domain & \multicolumn{2}{>{\raggedright\arraybackslash}p{0.58\textwidth}}{float32 within relative $2\times10^{-4}$ of float64; fp16 (hidden 1024) max error relative to max $|$output$|$ 0.0015--0.0061 for std 1--10,000, plain formula 99.73\,\% wrong at std $\geq 300$; Core ML likely on the CPU} & 5 \\ % source: converter/TESTED_VERSIONS.md §5
+Attention; masks; shapes & \multicolumn{2}{>{\raggedright\arraybackslash}p{0.58\textwidth}}{attention forms within $1.2\times10^{-7}$ (vs.\ Hugging Face $2.0\times10^{-4}$); mask models bit-exact; tables as requested, no patch} & 5 \\ % source: converter/TESTED_VERSIONS.md §5
+Compute plan & \multicolumn{2}{>{\raggedright\arraybackslash}p{0.58\textwidth}}{decoders 241/241, 259/259 operations NE; writers, \texttt{emb} CPU} & 5 \\ % source: converter/TESTED_VERSIONS.md §5
+Expected failures (4) & \multicolumn{2}{>{\raggedright\arraybackslash}p{0.58\textwidth}}{writer decode (CPU, NE); CPU-only prefill (SIGTRAP); single bucket, CPU+NE ($-14$)} & 4 \\ % source: converter/TESTED_VERSIONS.md §4
+In-graph write canary (2) & \multicolumn{2}{>{\raggedright\arraybackslash}p{0.58\textwidth}}{one stateful model writing at a runtime index: reads \texttt{[8,0,0,0,0,0,0,0]} (CPU, CPU+NE); expected failures, run on its own} & 4 \\ % source: converter/TESTED_VERSIONS.md §4 (test_in_graph_state_write_at_runtime_index)
+Tests; clean sessions & \multicolumn{2}{>{\raggedright\arraybackslash}p{0.58\textwidth}}{2026-12-14 defaults: 160 tests, 2/4 sessions clean (earlier code: 4/7)} & R \\ % source: converter/TESTED_VERSIONS.md "Reliability of the test session", "Run of 2026-12-14"
+\bottomrule
+\end{tabularx}
+\par\smallskip
+\begin{minipage}{\linewidth}\raggedright\footnotesize
+Max err: maximum absolute logit error over all steps and the vocabulary (reference logits about $-6.3$ to
+$+6.1$); forced: greedy agreement under teacher forcing. CPU: decode models CPU-only, prefill models
+CPU+NE; NE: CPU+NE requested, not a placement. \S: section of \texttt{converter/TESTED\_VERSIONS.md}
+(R: reliability, 2026-12-14 run). $^{a}$Also via the command line; against the uncompressed reference on
+random weights, not a cost on a trained model. $^{b}$Six cases; the float32 emulation with this mask
+deviates likewise (3.28 at 40 tokens). $^{c}$40 tokens, per step.
+\end{minipage}
+\end{table}
+
+With the exact mask $P\,C\,P^{\top}$ of Equation~(\ref{eq:mask-perm}) and the \texttt{where} writer
+selected on this machine, Core ML logits match the reference within 0.18 in all six scenarios, two bucket
+hops included, on contexts up to 256. Under teacher forcing 52 of 52 greedy tokens agree on the CPU and 51
+of 52 with the NE requested; the one difference occurs where the reference's two best logits differ by
+0.0017, far below fp16 error, and the free-running stream then continues from a different token (3 of 8
+equal); all other free-running streams agree fully.
+% source: converter/TESTED_VERSIONS.md §1
+The float32 emulation already deviates by up to 0.0661, growing with position, which is consistent with
+its fp16 rotary-embedding frequencies (Section~\ref{subsec:design-slot0}); the cause was not isolated.
+% source: converter/TESTED_VERSIONS.md §1
+The variants behave alike; 8-bit Route A palettization on random weights shows that the route works, not
+what eight bits cost on a trained model.
+% source: converter/TESTED_VERSIONS.md §2
+With \texttt{reproduce2025} the prefill matches the emulation of the same algorithm, so the converter
+reproduces the 2025 modules and the deviations under defects (a) and (b) are not conversion errors.
+% source: converter/TESTED_VERSIONS.md §3
+The fp16 test of the log-domain RMSNorm (Equation~(\ref{eq:rmsnorm-log})) supports the arithmetic argument of
+Section~\ref{subsec:design-norm}, not ANE behavior (identical results under both configurations suggest
+that both ran on the CPU).
+% source: converter/TESTED_VERSIONS.md §5
+
+\subsection{Defects found and what they imply for the 2025 numbers}\label{subsec:audit-defects}
+
+\paragraph{(a) Prefill mask.} The 2025 \texttt{TriangularMaskGenerator} does not implement
+$P\,C\,P^{\top}$: it copies row and column $N-1$ into row and column 0 but does not move row and column 0 to
+$N-1$. For $N \geq 3$, tokens $1,\dots,N-2$ cannot attend to token 0, and token 0, held in slot $N-1$,
+attends to later tokens; for $N = 1$ the output row is all \texttt{-inf}, giving NaN. From the second layer
+on, even the correctly masked output slot reads hidden states computed with the wrong mask. The float32
+emulation shows the same deviation as Core ML, so the algorithm, not the conversion, is at fault.
+% source: converter/README.md "Known numerical risks" 1-2; converter/TESTED_VERSIONS.md §3
+The mask generator is present in every converter revision from 2025-08-01 on, which covers the
+dates of the Swift perplexity records (2025-08-30 and 2025-08-31; git-blame upper bounds); the revision and the Swift test that
+produced them are not recorded, so we infer, without verifying, that these records used it. In the harness
+as preserved, the PyTorch path builds a plain causal mask, so only the Swift side of those records would
+be affected.
+% claim: perplexity-paired-swift-vs-torch, perplexity-swift-vs-torch-gap
+% source: converter/src/anefactory/perplexity_evaluator.py (module docstring); converter/legacy/anefactory-final-original/perplexity_evaluator.py (nemodel provider)
+The effect on a trained model was not measured, so we attribute no part of any recorded difference to it;
+speeds are unaffected in principle, as the mask's shape is unchanged.
+
+\paragraph{(b) Per-token cache writer.} On macOS 26.5.2, the 2025 \texttt{extCache} writer, a
+\texttt{slice\_update} of the state at a start index supplied at run time, lands every write in slot 0,
+under CPU and CPU+NE. The Model Intermediate Language (MIL) program is correct and the same operation on an
+ordinary tensor works, so the fault lies in the operating system's execution of a state update with a
+runtime slice start. Decoding is wrong from the third generated token on. An in-graph write at a runtime
+index in a single stateful model, added to the suite as a canary in response to review, fails the same way
+on this system, so the defect does not come from splitting reads and writes. A \texttt{where}-based writer
+works but rewrites the whole state per token, for the 0.6B configuration of
+Section~\ref{subsec:design-buckets} about 459~MB touched per token against 115~KB (arithmetic, not
+measured).
+% source: converter/README.md "Known limitations" 1; converter/TESTED_VERSIONS.md §3, §4 (in-graph canary)
+Whether the defect existed on iOS~18 or macOS~15 is unknown; that the 2025 runs used this writer suggests,
+without verifying, that it worked then. Whether decode steps, and thus this writer, contributed to the 2025
+perplexity logits is unknown.
+% source: converter/src/anefactory/perplexity_evaluator.py (module docstring)
+The 2025 speeds, recorded with \texttt{slice\_update}, do not describe a \texttt{where} build.
+
+\paragraph{(c) coremltools hand-edit.} The July 2025 instructions required editing an installed
+coremltools file to keep repeated shapes within an input's enumerated list. The final design does not
+need it: its shape lists are duplicate-free (Section~\ref{subsec:design-buckets}), and stock coremltools
+8.3.0 writes exactly the requested tables, as the converter asserts.
+% source: converter/README.md "The coremltools hand-edit is not needed any more"; converter/TESTED_VERSIONS.md §5
+
+\paragraph{(d) Quantization calibration.} In Route B as run, the calibration forward pass was not causal
+(eager attention without a mask), labels were shifted twice (position $t$ scored against token $t+2$),
+\texttt{think=False} had no effect, and \texttt{MAX\_SEQ\_LEN} was not applied. The perplexity evaluation
+takes the first 100 conversations of the split whose first 512 rows calibrate the configuration committed
+from 2025-09-01 on; the calibration size of the evaluated checkpoints is not recorded.
+% source: quantization/README.md "Calibration data", "Known issues" 1-4
+The quantized-model perplexities therefore measure fit to the calibration split, not held-out quality.
+% claim: perplexity-no-held-out
+The defects alter only k-means importance weights, with unmeasured effect.
+% source: quantization/README.md "Known issues"
+
+\paragraph{(e) Sampler.} The min-p and top-p samplers chose uniformly among surviving tokens. Every
+recorded benchmark used greedy decoding, which bypasses them; the experimental text-to-speech
+configuration used the faulty min-p path. The release samples in proportion to probability.
+% source: runtime/CHANGES.md A1
+
+\paragraph{(f)--(h) Reliability, untested parts and platform drift.} Of the seven complete sessions
+before the default change, four were clean; the others showed an interpreter crash, one wrong stream that
+was correct when rerun, and six failures under heavy external load. Of the four complete sessions with the
+release defaults, two (the author's) were clean, and two independent review sessions on the same machine
+each had one wrong result (a CPU-only mask model once; a CPU stream wrong on both attempts, error 6.82).
+Failures also occurred with CPU-executed models, so they are not specific to the ANE; targeted attempts never
+reproduced one, and their cause is unknown. A single clean run is therefore weak evidence on this platform.
+% source: converter/TESTED_VERSIONS.md "Reliability of the test session", "Run of 2026-12-14"
+Speculative decoding \citep{leviathan2023speculative,chen2023speculative} never worked (the Swift
+accept/reject step traps and no draft loop exists); the Gemma~3 modules \citep{gemmateam2025gemma3} are
+PyTorch-only and not equivalent to the reference with its default local/global layer pattern (maximum
+error 1.99); the OuteTTS pipeline \citep{outeai2024outetts} and DAC decoder \citep{kumar2023dac} were not
+run end to end; activation quantization never left single-layer tests.
+% source: runtime/README.md "Experimental code"; converter/TESTED_VERSIONS.md §5; quantization/README.md "What never left the experiment stage"
+On macOS 26.5.2 the prefill models crash under CPU-only (SIGTRAP in \texttt{libBNNS}), a single-bucket set
+fails under CPU+NE with Core ML load error $-14$, and numpy 2.3.1 (the only 2.3-series version tried)
+breaks conversion of the ext model with coremltools 8.3.0, while 2.2.6 works.
+% source: converter/README.md "Known limitations" 2, 3, 5; converter/TESTED_VERSIONS.md §4
+Enumerated shapes combined with Core ML state ran here, whereas a 2026 report found that combination
+crashing at the first stateful prediction with coremltools 9.0 on macOS 26.5 \citep{nagayu2026stateapis};
+we did not test coremltools 9.0, the latest release \citep{coremltools2025v90}.
+
+\subsection{Consequences for the release}\label{subsec:audit-defaults}
+
+The release uses the exact mask by default and selects the per-token writer by a probe on the conversion
+machine (Section~\ref{subsec:impl-converter}); the branch that keeps \texttt{slice\_update} was exercised
+only with a stubbed probe. As the probe tests the conversion machine, not the deployment device, the
+documentation recommends \texttt{where} when in doubt. Other 2025 numerics are kept and pinned by tests,
+including the true $-\infty$ masks that deviate from Apple's 2026 rules (Section~\ref{subsec:design-slot0}).
+The platform problems remain expected failures, so that a release that fixes one shows up as an
+unexpected pass.
+% source: converter/README.md "Release defaults and --reproduce-2025"; converter/CHANGES.md "Deliberately NOT changed"; converter/TESTED_VERSIONS.md §4, "Run of 2026-12-14"
+
+\subsection{What the audit does not cover}\label{subsec:audit-limits}
+
+No real checkpoint was converted, so no bucket above 256 and no chunk above four layers was exercised; the
+rotary-angle error of Section~\ref{subsec:design-slot0} at long positions was therefore not tested.
+Neither iOS nor macOS~15 was available (the 2025 records name iOS 18.3.2 and macOS 15.3.1), so whether
+the 2025 writer works there is open.
+% claim: setup-devices
+The Swift runtime was built and its pure-logic suites run, but never with models produced by the release.
+Route B with a real checkpoint, the perplexity harness, the DAC decoder and OuteTTS were not run, and the
+quantization scripts were verified only on tiny random models. The audit checks the design's function on
+one current platform; it re-validates no 2025 record.
+% source: converter/TESTED_VERSIONS.md "Not tested"; runtime/README.md "Building and testing"; quantization/README.md "What was and was not verified"

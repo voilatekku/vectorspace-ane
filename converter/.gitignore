@@ -1,0 +1,10 @@
+# build / test products of the converter (no model weights or Core ML packages are committed)
+*.egg-info/
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.mlpackage
+*.mlmodelc
+*.safetensors
+anefactory_meta.json

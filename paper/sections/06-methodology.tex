@@ -1,0 +1,168 @@
+\section{Evidence and methodology}\label{sec:method}
+
+The 2025 measurements were never designed as an experiment, and the work was never published, so neither
+the numbers nor the dates can be taken at face value.
+
+\subsection{Evidence sources}\label{subsec:method-sources}
+
+The only machine-recorded timing data are 15 Xcode Core ML performance reports, started on 2025-04-16
+and 2025-04-17 and committed by 2025-04-18.
+% prov: PROVENANCE.md 3.2 ac48e84, afd6910, 6d9fa17, 86d0182
+A complete report holds three iterations of one compile, three loads and 40 predictions; three
+reports are incomplete. They describe an early architecture converted with coremltools 8.2, a
+Llama-3.2-1B-like fp16 stack (identified from tensor shapes and size), not the final Qwen3 pipeline, for
+which no report exists.
+% claim: setup-coremltools
+Most numbers come from hand-typed notes (\path{speedTest*.md}, \path{perplexity.md},
+\path{speeddata.md}). Their lines are dated by \texttt{git blame}, and the date of the commit that last
+changed a line is an upper bound on when it was written (2025-07-18 to 2025-09-07; \path{speeddata.md}
+is undated). Eight chat-interface screenshots yield 16 hand-transcribed values; device, model and
+backend are known only from file names. Only the four iPhone images (MLX backend) carry a capture date (2025-10-28). A ninth, from Instruments, is
+the only record identifying the Mac's chip as an M3. Stored notebook outputs, among them a per-conversation log of the one paired
+perplexity run, and source-code facts complete the record.
+
+The only machine-recorded device identities are an iPhone 14 Pro Max on iOS 18.3.2 and an iMac on
+macOS 15.3.1. The notes say ``iPhone 14'', ``iPhone'' or ``mac''. That the iPhone of the notes is this
+14 Pro Max is an inference from screenshot pixel sizes; an ``iPhone16'' appears only in MLX screenshots. The
+OS versions of the July to October measurements are not recorded, and the July 2025 converter pins
+coremltools 8.3.0, but no note records its version.
+% claim: setup-devices, setup-coremltools
+
+\subsection{Provenance method}\label{subsec:method-provenance}
+
+The history spans five private git repositories, described in the release's \path{PROVENANCE.md}. We
+scrubbed copies with git-filter-repo: credentials, device identifiers, personal paths, names and identities
+are replaced, dates are untouched, and no commit is dropped. A verification script found commit counts,
+every commit's dates and parent links equal to the originals, a clean \texttt{git fsck}, no match for 21
+sensitive patterns, and no secret among the findings of gitleaks. The milestone table has 54 rows, each
+checked by script: the quoted line is present at the commit and absent in its parents. For 47 rows this was
+checked in both the original and the scrubbed copy; for seven rows added in response to review (among them
+the first decoder reading a Core ML state with enumerated context shapes) only the scrubbed side has been
+checked so far. SHA-256 digests of key files are listed,
+and a second scrub run reproduced every hash.
+
+The scrubbed histories exist as git bundles whose digests are listed in the release, but they have not yet
+been deposited in a public archive.
+% FLAG: deposit the five bundles (e.g. Zenodo or Software Heritage) and cite the DOI here and in the data availability statement
+Until they are, a reader can check the procedure, the scripts and the commit maps, not the milestone rows;
+once deposited, every row can be re-checked against them, and only the correspondence to the original
+commits needs the private repositories.
+
+What the record cannot establish matters as much. Git timestamps are set by our own computers: the
+histories document independent development, not public priority. Dates that tools wrote into committed
+files (report start times, notebook log lines) agree with the commit dates, but they are under the same
+control and corroborate nothing independently. Independent anchors exist but were not obtained: the
+hosting service's push records and repository creation dates, and the upload date of the TestFlight build
+linked in the 2025-06-23 draft announcement.
+% prov: PROVENANCE.md 3.2 b99c874
+The first conversion commit (2025-03-22) is a bulk commit of 15 files and 6,463 lines. It contains a copy
+of ANEMLL's public converter \citep{anemll2025repo} and of a Hugging Face model file, and a command file
+that runs ANEMLL's script.
+% prov: PROVENANCE.md 3.2 dab22e2
+That repository has two unconnected lines of history, and work before 2025-07-06 lies on
+\texttt{old-main}.
+% prov: PROVENANCE.md 2 5bc9449
+The first appearance of a technique in git is the latest date at which the idea existed, not the date
+it worked.
+
+\subsection{Ledger and traceability}\label{subsec:method-ledger}
+
+The ledger (\path{data/}) holds every recorded number. A script cuts each value from the cited raw line by
+regular expression and aborts if the value is absent; no number is typed into a script. The results are 636
+rows in 11 tidy tables, plus a 100-row log of the paired perplexity run. From them a second script assembles
+the 71 claims of \path{data/claims.json} (Table~\ref{tab:evidence}): statements, values, caveats, status and
+evidence identifiers that encode the source (\texttt{ST-012} is line 12 of \path{speedTest.md}). An
+independent validator, sharing no code with these scripts, checks among other things that each value string
+appears on its cited line, that claims equal their tidy rows, and that no credential or identifier remains.
+To trace a number, a reader finds its claim in \path{data/LEDGER.md}, reads the evidence identifier and raw
+location, and opens that line of the verbatim copy in \path{data/raw/}; the only edits made for publication
+are listed in \path{data/CHANGES.md} and marked \texttt{[elided:~reason]} in place.
+
+\begin{table}[tb]
+\caption{Evidence grading used in this paper, with the number of ledger claims in each class.
+Q = quotable; QC = quotable-with-caveat (printable only with its listed caveats); DNQ = do-not-quote
+(may appear only as a conflict or an absence). The last block counts tidy rows, not claims.}
+\label{tab:evidence}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xrrrr@{}}
+\toprule
+Class & Definition & Claims & Q & QC & DNQ \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Recording strength}} \\
+Machine-recorded & written by a tool into a file kept in git (Xcode reports, notebook outputs); also
+  source-code definitions (3) and searches of the records (5) & 18 & 7 & 9 & 2 \\ % source: data/claims.json
+Hand-recorded & typed by hand into a note or code comment during development
+  & 47 & 0 & 38 & 9 \\ % source: data/claims.json
+Screenshot & read off a chat-interface image, transcribed by hand & 6 & 0 & 4 & 2 \\ % source: data/claims.json
+\midrule
+\multicolumn{6}{@{}l}{\emph{Kind}} \\
+Measurement & a recorded value with its configuration & 49 & 0 & 49 & 0 \\ % source: data/claims.json
+Conflict & records that disagree, cannot be decoded or are superseded, or assertions without a
+  measurement & 12 & 0 & 0 & 12 \\ % source: data/claims.json
+Definition & a metric, unit reading or error code, from code or notes & 5 & 3 & 2 & 0 \\ % source: data/claims.json
+Absence & a measurement that does not exist (search of all records) & 5 & 4 & 0 & 1 \\ % source: data/claims.json
+\midrule
+All claims & & 71 & 7 & 51 & 13 \\ % source: data/claims.json
+\midrule
+\multicolumn{2}{@{}l}{\emph{Certainty labels (636 tidy rows; our count)}} & Stated & Inferred & Unknown & n/a \\
+Unit & written in the record; inferred by a rule of Supporting Information S1; or unknown;
+  n/a for rows that record an outcome, not a value & 138 & 433 & 21 & 44 \\ % source: data/tidy/*.csv
+Device & written; inferred (e.g.\ from a file name, pixel size or test harness); or unknown
+  & 316 & 52 & 268 & 0 \\ % source: data/tidy/*.csv
+Model & written; inferred (e.g.\ from tensor shapes, size or context); or unknown
+  & 40 & 434 & 162 & 0 \\ % source: data/tidy/*.csv
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Grading}\label{subsec:method-grading}
+
+Each claim is labeled by strength, kind and status (Table~\ref{tab:evidence}), and each tidy row labels
+its unit, device and model as stated, inferred or unknown (units by the rules of Supporting Information S1). Five rules apply in this paper. Values come only
+from claims graded quotable or quotable-with-caveat, each tagged in the manuscript source with its claim
+identifier. Caveats travel with numbers into text, tables and captions. Conflicting records are reported as
+conflicts, without values or the size of their disagreement, and refuted assertions are named without
+endorsement. Inferred units are written ``ms (inferred)''. No derived quantity is added beyond the ratios
+the ledger script computes.
+
+\subsection{Metric definitions}\label{subsec:method-metrics}
+
+Supporting Information S1 defines every metric and unit reading used in Section~\ref{sec:observations},
+with the rule names of the ledger. Time to first token (TTFT) excludes model loading and first-load
+compilation but includes the whole prefill.
+% claim: metric-ttft-definition
+The rate in tokens/s changed definition on 2025-11-10, so records from different dates may use
+different rules.
+% claim: metric-tps-definition
+MLX figures come from another code path and clock, a statement that was not re-verified for the
+release, so ratios between the backends are indicative only.
+% claim: metric-mlx-different-clock
+Hand-note latencies carry no unit and are read as milliseconds by inference.
+% claim: metric-units-inferred
+Perplexity is computed per conversation over the first 100 conversations of the calibration split of the
+palettizer \citep{neuralmagic2024calibration}, so it is not held out.
+% source: data/README.md P1--P4
+
+
+\subsection{What was not measured}\label{subsec:method-notmeasured}
+
+Outside the 15 Xcode reports no measurement was repeated as an experiment; the notes hold only incidental
+duplicates (two compile times with five enumerated shapes, 1474 and 1577, ms inferred; two pressure counts
+under one label, 3 and 1), and apart from the stored outputs of the one paired perplexity run, no raw log exists.
+% claim: absent-repetitions, load-enumerated-shapes-compile-time
+No end-to-end tokens/s or TTFT of our runtime on any iPhone was recorded; iPhone evidence consists of
+per-chunk latencies, load outcomes and MLX baselines.
+% claim: absent-iphone-ane-end-to-end
+No energy, power, battery or thermal measurement exists in the records.
+% claim: absent-energy
+No task-accuracy score exists: a notebook runs an evaluation of the unquantized checkpoint but stores
+no result.
+% claim: absent-accuracy-benchmark
+No placement record (compute plan or trace) exists for the final 2025 models.
+% claim: xcode-all-ops-prefer-ane
+In 2026 we decided against any new performance measurement (timing, throughput, memory or energy), and the
+audit of Section~\ref{sec:audit} checks correctness only. This paper therefore reports and grades
+observations and does not test performance hypotheses; every comparison in Section~\ref{sec:observations}
+rests on single readings. The one within-condition spread on record, between the two compile times above,
+is of the order of several percent, so differences of that order carry no meaning.
+% claim: load-enumerated-shapes-compile-time

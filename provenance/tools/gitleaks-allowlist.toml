@@ -1,0 +1,27 @@
+# Copyright 2025-2026 VoilaTech K.K.
+# SPDX-License-Identifier: Apache-2.0
+# gitleaks configuration used by verify_history.py for the second gitleaks pass.
+# It extends the default rule set and allow-lists three code fragments that the
+# default "generic-api-key" rule reports although they are not secrets.  Each was
+# examined by hand (see ../README.md, "gitleaks false positives"):
+#
+#   1. `from transformers import AutoTokenizer, Qwen3ForCausalLM` (and the
+#      Qwen2Tokenizer variant) - a class import in the Hugging Face Qwen3 model file
+#      and in notebooks: the word "Token" followed by a long identifier.
+#   2. `'..._key_cast_fp16', 'var_195_cast_fp16', ...` - Core ML MIL operation names
+#      printed in a notebook output: the word "key" followed by an identifier.
+#   3. `Dictionary(uniqueKeysWithValues: expectedC1Dict.map { ...` - a Swift
+#      standard-library initialiser label in a unit test.
+title = "vectorspace-ane history scan"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "examined false positives of generic-api-key (code identifiers, not secrets)"
+regexTarget = "line"
+regexes = [
+  '''(AutoTokenizer|Qwen2Tokenizer), Qwen3ForCausalLM''',
+  '''key(_\d+)?_cast_fp16', 'var_\d+_cast_fp16''',
+  '''uniqueKeysWithValues: expectedC[12]Dict\.map''',
+]

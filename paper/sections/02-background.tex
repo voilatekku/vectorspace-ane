@@ -1,0 +1,95 @@
+\section{Background: the Neural Engine as seen through Core ML}\label{sec:background}
+
+This section summarizes, from public sources, the constraints that shaped the design of
+Section~\ref{sec:design}, each attributed to the source and chip generation for which it was reported.
+
+\subsection{The ANE and how software reaches it}\label{subsec:bg-ane}
+
+The ANE is the neural-network accelerator of Apple's systems on chip; Apple's 2025 A19 Pro and M5 chips
+each contain one 16-core Neural Engine next to the GPU \citep{apple2025iphone17pro,apple2025m5}. Applications
+reach it through Core ML and, from OS~27, through Core AI \citep{apple2026coreai}. Research systems have
+driven it below Core ML through private framework classes
+\citep{maderix2026anepart1,kumaresan2026orion,bryngelson2026aneguide}; such paths lie outside the setting of
+this paper, an application built on public APIs.
+
+In Core ML the developer requests compute units, not a device. We write CPU+NE for the request
+\texttt{.cpuAndNeuralEngine}, which allows the CPU and the ANE but not the GPU, and CPU for
+\texttt{.cpuOnly}; CPU+NE permits ANE placement without guaranteeing it \citep{apple2026cpuandneuralengine}. The compute plan
+(\texttt{MLComputePlan}, with Python bindings since coremltools~8.1 \citep{coremltools2024v81}) reports a
+preferred device per operation, a plan rather than a trace of execution. Models are specialized
+on the device for the declared shapes \citep{coremltools2024flexibleinputs}, and a public ANE LLM project
+reports first loads far longer than later ones \citep{panaro2024coremlllmcli}.
+
+\subsection{Static shapes: \texttt{EnumeratedShapes} versus \texttt{RangeDim}}\label{subsec:bg-shapes}
+
+Core ML offers two ways to give an input a variable shape: \texttt{RangeDim} declares a bounded interval
+per dimension, and \texttt{ct.EnumeratedShapes} a finite list. Apple's guide recommends enumerated shapes
+for best performance and allows up to 128 of them; memory is preallocated for the default shape. Before
+iOS~18 only one input could be enumerated; from iOS~18 several inputs can be, with matching shape counts.
+A reshape-frequency hint set to \emph{Infrequent} can let flexible-shaped models run on the ANE from
+iOS~17.4 \citep{coremltools2024flexibleinputs}. ExecuTorch's documentation states that a \texttt{RangeDim} model
+falls back to the CPU or GPU and that enumerated shapes preserve ANE compatibility
+\citep{executorch2026coremlpartitioner}. For a decoder whose attention span grows by one token per step,
+variable length must therefore be expressed as a choice among a finite set of shapes, each specialized
+separately (Section~\ref{subsec:design-buckets}).
+
+\subsection{Stateful models (iOS 18 and macOS 15)}\label{subsec:bg-state}
+
+iOS~18 and macOS~15 added state to Core ML models. Tensors registered as buffers in PyTorch are declared
+with \texttt{ct.StateType}, the application holds them through an \texttt{MLState} handle, and the model
+reads and updates them in place
+\citep{coremltools2024statefulmodels,apple2026mlstate,wwdc2024applesilicon}. Apple presented state as the
+way to keep a KV cache in the model instead of in its inputs and outputs \citep{wwdc2024coremldeploy}; the
+guide's KV-cache example writes the cache inside the graph \citep{coremltools2024statefulmodels}. The same releases introduced
+multifunction ML programs, which merge several functions into one package and de-duplicate shared weights
+\citep{coremltools2024multifunction}. Our design instead uses separate packages, three of the four per
+chunk sharing one \texttt{MLState} (Section~\ref{subsec:design-state}).
+
+\subsection{Half precision, layout, and size limits}\label{subsec:bg-precision}
+
+The ANE computes in reduced precision: the Neural Engine rules of the model-authoring skill in Apple's
+coreai-models repository (guidance files for AI coding assistants, partly contributed by external
+developers; ``Apple's 2026 rules'' below) list fp16, int8 and int16 as its data types and state that fp32
+falls back to the GPU or CPU \citep{apple2026nerules}. The largest finite fp16 value is 65,504;
+direct-access work clamps activations before softmax and layer normalization to stay within it
+\citep{kumaresan2026orion}. fp16 represents all integers exactly only up to 2048, which matters because our position ids are fp16
+inputs, and rotary angles computed in fp16 lose accuracy with position (Section~\ref{subsec:design-slot0}).
+Normalization is a known overflow site: a 2023 forum thread reported Core ML's layer normalization giving
+incorrectly scaled results on the ANE, attributed in a reply to fp16 overflow
+\citep{smpanaro2023layernormforum}. The Qwen3 decoders we convert \citep{yang2025qwen3} use RMSNorm
+\citep{zhang2019rmsnorm} (Section~\ref{subsec:design-norm}), rotary position embeddings \citep{su2024roformer}
+and grouped-query attention, in which the number of KV heads fixes the cache shape \citep{ainslie2023gqa}.
+
+Apple's 2022 ANE transformer recipe prescribes a channels-first layout of shape $(B, C, 1, S)$, with
+$1\times 1$ convolutions in place of linear layers, attention split into per-head computations written as
+einsum, and a last axis aligned to 64 bytes \citep{apple2022anetransformers,apple2022mlanetransformers}.
+Apple's 2026 rules still prescribe per-head attention, with no fused attention path on the ANE
+\citep{apple2026nerules}.
+
+A 2026 reference working below Core ML measured a per-axis limit of 16,384 on an M1
+\citep{bryngelson2026aneguide}; ANEMLL motivated its layer chunks by file-size limits of about 1~GB on iOS
+and 2~GB on macOS \citep{anemll2025v010}, and Apple's 2026 guidance asks for models under 2~GB on iOS
+\citep{apple2026nerules}. None of these figures
+was established for our 2025 iPhone and toolchain (Section~\ref{subsec:obs-limits}).
+
+\subsection{Weight compression}\label{subsec:bg-palettization}
+
+The main weight compression for the ANE in Core ML is palettization: each weight is replaced by an
+$n$-bit index into a look-up table of centroids \citep{coremltools2024palettization}, the k-means weight
+sharing of deep compression \citep{han2016deepcompression}, with one table per group of channels from
+iOS~18 \citep{coremltools2024palettization,wwdc2024applesilicon}. coremltools provides data-free k-means and
+calibration-based sensitive k-means, based on SqueezeLLM \citep{coremltools2024palettizationalgos,kim2024squeezellm};
+our two routes use these (Section~\ref{subsec:design-palettization}). Apple's 2026 rules (revised in
+December 2026) warn against the per-block integer weights that also arrived with iOS~18 and list
+palettization as natively supported on the ANE \citep{apple2026nerules}.
+
+\subsection{Core AI (2026), briefly}\label{subsec:bg-coreai}
+
+At WWDC~2026 Apple introduced Core AI, a separate framework for OS~27 and later with its own model format
+\citep{apple2026coreai,wwdc2026meetcoreai}, a PyTorch converter still at version~0.x
+\citep{apple2026coreaitorch}, and an ahead-of-time compiler whose output still requires some
+specialization on the device \citep{apple2026coreaiaot}. Core ML is not marked deprecated; its
+documentation points to Core AI for the latest model architectures \citep{apple2026coremldocs}. On the ANE,
+Apple's 2026 rules keep the constraints above: fully static shapes with one exported function per shape
+configuration, fp16 or integer data types, and per-head attention \citep{apple2026nerules}.
+Section~\ref{subsec:disc-coreai} compares Apple's recipe with our 2025 design.

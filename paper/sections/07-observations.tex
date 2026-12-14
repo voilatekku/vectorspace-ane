@@ -1,0 +1,321 @@
+% fig:shapes is included at its natural width (3.4 in, figures/README.md).
+\section{Observations as recorded in 2025}\label{sec:observations}
+
+\subsection{Reading the records}\label{subsec:obs-reading}
+
+This section reports the 2025 measurements as recorded, under the rules of Section~\ref{sec:method}. Four
+caveats apply to every subsection and are not repeated: outside the Xcode reports and the stored perplexity
+outputs, every figure is a single reading (two incidental duplicates aside,
+Section~\ref{subsec:method-notmeasured}), typed by hand or read off a screenshot, so differences of a few
+percent carry no information; % claim: absent-repetitions
+latencies in the notes have no unit and are written ``ms (inferred)''; % claim: metric-units-inferred
+``the Mac'' and ``the iPhone (14 Pro Max, inferred)'' are the devices of
+Section~\ref{subsec:method-sources}; % claim: setup-devices
+and a placement statement is either Core ML's preferred device in an Xcode report, a plan rather than an
+execution trace, or an observation in the notes, made by an unrecorded method. Claim ids in the captions
+and in Table~\ref{tab:results-e2e} resolve in \protect\path{data/LEDGER.md}, where every caveat is listed;
+Supporting Information S2 gives the readings this section summarizes.
+
+\subsection{End-to-end records}\label{subsec:obs-e2e}
+
+Table~\ref{tab:results-e2e} lists every end-to-end record, quoted or not. For Qwen3-0.6B on the Mac
+there are two single records from different builds: 127.2~tokens/s with a TTFT of 0.05~s in a screenshot,
+and 84.25~ms per 10 tokens in a note, rounded there to ``120 TPS'', with a TTFT of 0.06~s (unit inferred).
+% claim: e2e-mac-06b-vs-screenshot, e2e-mac-06b-vs-note
+The context table adds 127~tokens/s at a context window of 127, whose device and model are inferred, not
+written. % claim: context-length-table
+The three agree on roughly 120--127~tokens/s with a short context and unrecorded quantization. % claim: e2e-mac-06b-three-records-agree
+The chat app's MLX backend \citep{hannun2023mlx} on the same Mac recorded 55.0~tokens/s with a TTFT of
+0.06~s (screenshot) and 60.3~tokens/s with 0.06~s (note). % claim: e2e-mac-06b-mlx
+The recorded ratios are 2.3 and 2.0, but they compare two timing code paths, the MLX quantization was not
+recorded, and the captures come from different sessions; we draw no general comparison. % claim: e2e-mac-06b-vs-vs-mlx, metric-mlx-different-clock
+
+For Qwen3-4B on the Mac the two records of our runtime conflict, and so do the two MLX records; we report
+neither. % claim: e2e-mac-4b-vs-conflict, e2e-mac-4b-mlx-conflict
+No end-to-end record of our runtime exists for any iPhone, and we derive none from chunk latencies. % claim: absent-iphone-ane-end-to-end, e2e-iphone-mlx-baselines
+An unpublished draft in our records asserts a large TTFT advantage over MLX and an energy saving; no record
+supports either. % claim: e2e-marketing-10x-ttft, absent-marketing-energy-one-fifth, absent-energy
+
+\begin{table}[tbp]
+\centering
+\caption{End-to-end records as recorded in 2025. Single runs; one short prompt in the screenshots, prompt not
+written for the note and the context-table row; tokens/s and TTFT as defined in
+Section~\ref{subsec:method-metrics}; MLX figures use a different clock. Str.\ = strength:
+S screenshot, H hand-recorded note, M machine-recorded (here a search of the records). ``Ours'' is the
+Core ML runtime of this paper. Device and model labels are as recorded, with their certainty. The indented
+line under each record gives the ledger claim and the reason for its status.}
+\label{tab:results-e2e}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xlrrcl@{}}
+\toprule
+Model; device (certainty) & Backend & tokens/s & TTFT (s) & Str. & Status \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Qwen3-0.6B on the Mac, short prompt}} \\
+0.6B; Mac (file name) & ours & 127.2 & 0.05 & S & with caveat \\ % claim: e2e-mac-06b-vs-screenshot
+\multicolumn{6}{@{\quad}l@{}}{\protect\path{e2e-mac-06b-vs-screenshot}: quantization not recorded} \\
+0.6B; iMac (as written) & ours & 120 & 0.06\textsuperscript{a} & H & with caveat \\ % claim: e2e-mac-06b-vs-note
+\multicolumn{6}{@{\quad}l@{}}{\protect\path{e2e-mac-06b-vs-note}: 84.25~ms per 10 tokens; ``120'' is the note's rounding} \\
+not written (0.6B inferred); not written (Mac inferred) & ours & 127 & 0.09\textsuperscript{a} & H & with caveat \\ % claim: context-length-table
+\multicolumn{6}{@{\quad}l@{}}{\protect\path{context-length-table}: window 127; one fixed window per build} \\
+0.6B; Mac (file name) & MLX & 55.0 & 0.06 & S & with caveat \\ % claim: e2e-mac-06b-mlx
+0.6B; iMac (as written) & MLX & 60.3 & 0.06\textsuperscript{a} & H & with caveat \\ % claim: e2e-mac-06b-mlx
+\multicolumn{6}{@{\quad}l@{}}{\protect\path{e2e-mac-06b-mlx}: different clock; MLX quantization unrecorded; other session} \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Qwen3-4B on the Mac}} \\
+4B; Mac & ours & --- & --- & S, H & not reported \\ % claim: e2e-mac-4b-vs-conflict
+\multicolumn{6}{@{\quad}l@{}}{\protect\path{e2e-mac-4b-vs-conflict}: the two records conflict} \\
+4B; Mac & MLX & --- & --- & S, H & not reported \\ % claim: e2e-mac-4b-mlx-conflict
+\multicolumn{6}{@{\quad}l@{}}{\protect\path{e2e-mac-4b-mlx-conflict}: the two records conflict} \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{iPhone, our runtime}} \\
+any; any iPhone & ours & no record & no record & M & absence \\ % claim: absent-iphone-ane-end-to-end
+\multicolumn{6}{@{\quad}l@{}}{\protect\path{absent-iphone-ane-end-to-end}: per-chunk latencies and load outcomes only} \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{iPhone MLX baselines: no counterpart; not comparable}} \\
+0.6B; iPhone14 (file name) & MLX & 63.5 & 0.10 & S & with caveat \\ % claim: e2e-iphone-mlx-baselines
+0.6B; iPhone16 (file name) & MLX & 130.2 & 0.06 & S & with caveat \\ % claim: e2e-iphone-mlx-baselines
+\multicolumn{6}{@{\quad}l@{}}{\protect\path{e2e-iphone-mlx-baselines}: exact models and MLX quantization not recorded; 4B rows not printed} \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Energy}} \\
+any; any device & ours & --- & --- & M & absence \\ % claim: absent-energy
+\multicolumn{6}{@{\quad}l@{}}{\protect\path{absent-energy}: no energy, power or thermal record exists} \\
+\bottomrule
+\multicolumn{6}{@{}l}{\textsuperscript{a}\,Unit not written in the note; seconds inferred.}
+\end{tabularx}
+\end{table}
+
+\subsection{Machine-recorded reports (April 2025, early architecture)}\label{subsec:obs-xcode}
+
+The 15 Xcode reports (Section~\ref{subsec:method-sources}) describe the early fp16 stack with
+convolutions and einsum and no palettization, not the final Qwen3 pipeline; their samples have no unit
+field and are read as seconds; all were run with compute units \emph{all} (GPU also allowed), not the
+runtime's CPU+NE.
+% source: data/perf-reports/summary.csv (compute_unit_decoded)
+On the iPhone 14 Pro Max (iOS 18.3.2) a 4-layer slice had steady-state median latencies of 10.26~ms at 1
+token, 10.73~ms at 64, 14.40~ms at 128 and 24.90~ms at 256, and 304.6~ms at 2048 (median of all 41 samples
+of an incomplete report). % claim: xcode-iphone-4layer-predict
+A one-token decode step against a 2047-position cache in Core ML state took 12.36~ms for 4 layers and
+25.29~ms for 8 (the 8-layer graph also holds a value cache, the 4-layer one only keys). % claim: xcode-iphone-decode-with-state
+On the iMac (macOS 15.3.1) the 16-layer stack took 87.8~ms at 4 tokens, 87.6~ms at 64 and 74.9~ms at
+256, and 908~ms at 2048 (median of 4 samples). % claim: xcode-mac-16layer-predict
+First loads took about ten seconds or more and repeat loads usually a fraction of a second (iPhone, 4 layers
+with cache: 11.5--12.6~s against 0.063--0.093~s; iMac, 16 layers at 4 tokens: 36.6--40.8~s against
+0.202--0.210~s), but in two iMac reports even repeat loads took up to 67.4~s and 124.5~s; first loads were
+erratic and did not order by sequence length (in the iPhone 4-layer series as little as 12.4~s at 256 tokens
+but up to 96.1~s at 64 tokens), and reading them as on-device compilation is an interpretation. % claim: xcode-first-load-vs-repeat-load
+The Core ML compile step itself took 0.28--0.29~s for 4 layers on the iPhone and 0.86--0.87~s for 16 on
+the iMac. % claim: xcode-compile-time
+Every operation with a device assignment preferred the ANE (for example 1774 of 1774 for the iPhone slice),
+with a single exception in 15 reports. % claim: xcode-all-ops-prefer-ane
+
+\subsection{Context length}\label{subsec:obs-context}
+
+The July 2025 context table (Figure~\ref{fig:context}a) records 127~tokens/s and a TTFT of 0.09~s at
+a window of 127, 69~tokens/s and 3.05~s at 1024, 38.2~tokens/s and 16.8~s at 2048, and 20~tokens/s
+and 28~s at 4000 (TTFT unit inferred). % claim: context-length-table
+The device is not written (a Mac is inferred from the \texttt{swift test} harness), nor are model,
+quantization and prompt; the table predates the buckets, so every token paid for the whole window; and the
+long waits at 2048 and 4000 are unexplained. % claim: context-length-table
+One decoder layer on the Mac (Figure~\ref{fig:context}b; prefill or decode not recorded) took 0.43~ms
+(inferred) at context 127 and 3.5~ms at 8000, a ratio of 8.1 for a 63-fold context. % claim: context-single-layer-mac
+Latency grew about linearly with layers per chunk, for example 5.54 and 42.6~ms (inferred) for a decode
+step at context 4000 with 1 and 10 layers (device and model not written). % claim: context-layer-count-scaling
+No record shows the effect of buckets end to end.
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\linewidth]{figures/context.pdf}
+\caption{(a) End-to-end tokens/s and time to first token versus context window, one fixed window per
+build (July 2025; device not recorded, Mac inferred; TTFT unit inferred; model, quantization and prompt not
+recorded). (b) One decoder layer on the Mac versus context window; ms (inferred); prefill or decode not
+recorded. Single readings. Claims: \protect\path{context-length-table}, \protect\path{context-single-layer-mac}.}
+\label{fig:context}
+\end{figure}
+
+\subsection{Where operations run: CPU--ANE crossovers}\label{subsec:obs-ops}
+
+A single Conv2d(2048$\to$2048) on the iPhone~14 (as written; Figure~\ref{fig:crossover}a) took
+0.09~ms on the CPU and 0.58~ms on the ANE at length 1, and 61.73 and 15.77 at 15,000 (ms, inferred).
+% claim: ops-conv2d-crossover-iphone14
+For the MLP block (Figure~\ref{fig:crossover}b; device not written, iPhone~14 probable) the crossover lies
+near 128 tokens (CPU 0.94, ANE 0.73~ms, inferred). % claim: ops-mlp-crossover
+For the other module measurements the device is likewise not written (iPhone~14 probable; for the rotary
+test, not stated). Tiny single-token modules never had a lower ANE than CPU reading (QKV projections: CPU
+0.11, ANE 0.49~ms, inferred), which we read as a per-call floor, an interpretation. % claim: ops-ane-dispatch-floor
+A single-token product against a key cache in Core ML state was near parity (ANE 2.07, CPU 2.44 at
+16,000 positions) and, with softmax, mask and value product, lower on the ANE (3.34 against 5.98; ms,
+inferred). The note says the stateful product reached the ANE only at the recorded lengths (8000 to
+16,000), and the test graph wrote the state in-graph; according to the notes, the same products without
+state were not placed on the ANE at all. % claim: ops-decode-attention-with-state
+Readings on \texttt{nn.Linear} against $1\times1$ Conv2d projections, the prefill $QK^{\top}$ product, a
+28-layer stack with and without palettization and the rotary multiply are in Supporting Information S2.
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\linewidth]{figures/crossover.pdf}
+\caption{CPU and ANE latency versus sequence length for (a) one Conv2d(2048$\to$2048) on an iPhone~14
+(as written) and (b) the MLP block (Conv2d form, full precision; device not recorded, iPhone~14
+probable). Single readings; ms (inferred); measuring tool not recorded. Claims:
+\protect\path{ops-conv2d-crossover-iphone14}, \protect\path{ops-mlp-crossover}.}
+\label{fig:crossover}
+\end{figure}
+
+\subsection{Attention variants}\label{subsec:obs-attention}
+
+In the 9-layer chunk on the iPhone (Qwen3-4B according to a heading above the table; shapes up to 4000),
+a decode step at context 4000 took 39.28~ms (inferred) with the original attention and 26.6--35.3~ms with
+heads split in groups of 1 to 8 (fastest with groups of 8); at context 64 the variants were level
+(10--11.1~ms). % claim: attention-variants-iphone-4b-9l
+The original variant had only three shapes, and splitting multiplied the first, uncached load from about
+20~s to 75--225~s (written ``20k'' to ``225k''; what was timed is not written). % claim: attention-split-first-load-cost
+Apple's Stable Diffusion recipe likewise reports the compile-time cost of a finer attention split on the
+ANE \citep{apple2022mlstablediffusion}.
+In a separate one-layer test (device and model not written; Qwen3-4B probable), a decode step at context
+16,000 took 25.69~ms (inferred) with the original attention and 39--42.78~ms split. % claim: attention-variants-decode-16000
+As the configurations differ, no single effect of splitting is isolated; prefill comparisons and an
+excluded table are described in Supporting Information S2. % claim: attention-variants-prefill-2000, attention-single-layer-4000-labels
+
+\subsection{Palettization}\label{subsec:obs-palettization}
+
+One decoder layer on the Mac, decode step at sequence 127 (Figure~\ref{fig:palettization}a), took
+0.35--0.36~ms (inferred) at 2 to 4 bits, 0.40 at 6, 0.49 at 8 and 0.76 unpalettized: a ratio of 2.2 at
+4 bits and nothing gained below. % claim: palettization-bits-single-layer-mac
+By granularity (Figure~\ref{fig:palettization}b), per-tensor palettization gave 0.44~ms (inferred) and
+grouped channels 0.94 at group size 1, 0.60 at 2 and 0.39--0.44 from 8 to 256; model, bit width and
+device are not written. % claim: palettization-group-size
+The direction agrees with Apple's guide, in which more look-up tables per tensor can slow the model and
+group sizes of 8 or 16 are typical \citep{coremltools2024palettizationperf}. Whole-model, Qwen3-4B,
+linear-quantization and vector-palettization readings are in Supporting Information S2.
+% claim: palettization-full-model-06b, palettization-4b-single-layer-mac, palettization-cluster-dim
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\linewidth]{figures/palettization.pdf}
+\caption{(a) One decoder layer on the Mac, decode step at sequence 127, by palettization bit width
+(``full'' = unpalettized fp16; compute unit not recorded, ANE assumed). (b) Latency by grouped-channel group size
+(per-tensor shown separately; device, model, bit width and shape not recorded). Single readings; ms
+(inferred). Claims: \protect\path{palettization-bits-single-layer-mac}, \protect\path{palettization-group-size}.}
+\label{fig:palettization}
+\end{figure}
+
+\subsection{Compile, load and memory}\label{subsec:obs-load}
+
+Compiling one 4-bit 0.6B ext layer without head took 496 with one enumerated shape, 629 with two, 1042 with
+three, 1113 with four, 1474 and 1577 in two readings with five, and 1852 with six (ms, inferred), a ratio
+of 3.7 (Figure~\ref{fig:shapes}a); which lengths formed each set, the device and what was timed are not
+written. % claim: load-enumerated-shapes-compile-time
+For the whole 4-bit 0.6B ext model, 13 instances fit with one shape and 11 with two, three and six
+(Figure~\ref{fig:shapes}b), counted under the pressure test's rules (Supporting Information S1), without a
+retained state. % claim: load-enumerated-shapes-instance-count
+The small drop is consistent with enumerated shapes not duplicating weights, an open question in ANEMLL
+Forge \citep{anemllforge2026enumshapeprobe}, but does not establish it.
+A 450~MB fp16 Conv2d fit 9 times with fixed lengths of 4 and 8000 and with \texttt{RangeDim(1..8000)}, and
+its 225~MB 8-bit palettized version 19 and 18 times (device not written; iPhone probable): weight size, not
+the length specification, set the count. This says nothing about placement. ExecuTorch's documentation
+states that \texttt{RangeDim} models leave the ANE \citep{executorch2026coremlpartitioner}; Apple allows
+them there from iOS~17.4 when the reshape-frequency hint is set to \emph{Infrequent}
+\citep{coremltools2024flexibleinputs}, but the tester set it to \texttt{.frequent}, the opposite value, so
+the guide does not say whether its \texttt{RangeDim} model could have run on the ANE. % claim: memory-pressure-weights-not-shapes
+% source: tools/model-tester/ModelTester/MLModelViewModel.swift (reshapeFrequency = .frequent)
+Multi-layer chunks of Qwen3-4B layers (model partly inferred) gave counts from 1 to at least 6 (the 1 is one
+of two conflicting readings under the same label), depending on attention variant and shapes. % claim: memory-pressure-iphone-4b-chunks, memory-pressure-chunk-instances
+Further load and memory records, some of unknown unit, are in Supporting Information S2. % claim: load-more-shapes-longer-first-load-mac, memory-wired-vs-model-size, load-time-unit-unknown, memory-wired-pairs-undecoded, limits-undecoded-values
+
+\begin{figure}[tb]
+\centering
+\includegraphics{figures/shapes.pdf}
+\caption{(a) Compile time (ms, inferred) of one 4-bit 0.6B ext layer without head and (b) number of
+instances of the whole 4-bit 0.6B ext model that could be loaded together (pressure test,
+largest-survivor semantics, no retained state; count inferred from the column ``memoryN''), versus number
+of enumerated shapes, largest length 4000. Device not recorded (iPhone probable for the instance counts);
+single readings. Claims: \protect\path{load-enumerated-shapes-compile-time},
+\protect\path{load-enumerated-shapes-instance-count}.}
+\label{fig:shapes}
+\end{figure}
+
+\subsection{Load failures}\label{subsec:obs-limits}
+
+Core ML load error $-14$ is the code with which a model fails to load; Apple does not document its
+cause. % claim: limits-error-14-meaning
+On the iPhone a Qwen3-4B chunk stopped loading at about 10 layers (Figure~\ref{fig:limits}a; one
+attempt per cell): with shapes up to 200, 9 layers loaded but 10, 12 and 18 failed, while the Mac loaded 18;
+with a 64-token prefill and a 1000-token decode shape, 10 layers loaded and 11 failed. % claim: limits-iphone-layers-per-chunk-4b
+The boundary moved with the attention variant in both directions: with shapes up to 1000, 9 layers
+failed with the original attention but loaded with heads split singly, and with the 64/1000 shapes 10
+layers loaded with the original attention but failed split. % claim: limits-boundary-depends-on-variant
+Ten layers loaded with prefill shapes of 900 to 1500 tokens, whereas 11 failed at 500
+(Figure~\ref{fig:limits}b), % claim: limits-prefill-length-10-layers
+and the longest decode shape shrank with depth, from 16,000 for one layer to 4000 for ten
+(Figure~\ref{fig:limits}c; device and model not written). % claim: limits-decode-length-vs-layers
+Three records give three different iPhone sequence ceilings for different models and graphs, and a Mac
+record of a failed length is probably a typing error, so we print no ceiling. % claim: limits-iphone-sequence-ceiling-conflict, limits-mac-16834-typo
+Others reported $-14$ for a stateful model with coremltools 8.3.0 \citep{anemll2025issue27}; one project
+attributes it to older coremltools \citep{majima2026coremlllm}, a practitioner report to large compiled
+weights \citep{videla2026anebook}. Our boundaries are therefore properties of whole configurations,
+possibly toolchain-specific, not hardware limits.
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\linewidth]{figures/limits.pdf}
+\caption{iPhone load outcomes (loaded / failed with error $-14$) by layers per chunk and longest
+enumerated shape, by attention variant; 4B layers (model stated in some records, probable in others);
+(b) and (c) device not recorded, iPhone probable; one attempt per cell. These are properties of whole
+configurations with coremltools 8.x (iOS~18 deployment target; OS version not recorded), not hardware
+limits. Claims: \protect\path{limits-iphone-layers-per-chunk-4b}, \protect\path{limits-boundary-depends-on-variant},
+\protect\path{limits-prefill-length-10-layers}, \protect\path{limits-decode-length-vs-layers}.}
+\label{fig:limits}
+\end{figure}
+
+\subsection{Perplexity}\label{subsec:obs-perplexity}
+
+The only paired evaluation scored the same 94 conversations: unquantized Qwen3-0.6B in PyTorch had a
+median per-conversation perplexity of 5.244 (mean 9.282), and a palettized model (labeled in the note
+as 4-bit grouped weights, 3-bit head, 6-bit embeddings) run by the Swift runtime through Core ML 6.364
+(mean 12.382). % claim: perplexity-paired-swift-vs-torch
+Six conversations, among them the longest, exceeded the Swift time limit; the gap mixes quantization
+with numerics. % claim: perplexity-paired-swift-vs-torch
+The note's PyTorch rows range from 5.087 (8-bit) to 5.799 (3-bit head, 6-bit embeddings), with 5.109 for
+the unquantized model; since that reference differs from 5.244, the rows cover different subsets, and
+differences of a few tenths are within the spread. % claim: perplexity-note-table
+For the same checkpoint the note gives higher Swift than PyTorch medians (5.824 against 5.549 for 4-bit
+grouped weights with a 4-bit head; 6.364 against 5.799 with a 3-bit head and 6-bit embeddings), but the
+Swift runs drop timed-out conversations and the rows need not cover the same conversations, so whether these
+gaps exceed the subset spread cannot be told; their cause was not investigated. % claim: perplexity-swift-vs-torch-gap
+The evaluated conversations are the first rows of the calibration split
+\citep{neuralmagic2024calibration} (the overlap with the actual
+calibration samples is not recorded), so nothing here is held-out evaluation, % claim: perplexity-no-held-out
+and the metric, an exponentiated mean cross-entropy per chat-templated conversation, is not a corpus
+perplexity. The Swift rows were probably produced with the defective 2025 mask
+(Section~\ref{subsec:audit-defects}, item~(a)). Superseded earlier perplexities and
+the timings of the debug evaluation build are excluded. % claim: perplexity-superseded-openassistant, perplexity-log-timings-not-performance
+No task-accuracy result exists. % claim: absent-accuracy-benchmark
+
+\subsection{Which observations are, to our knowledge, not in print}\label{subsec:obs-notinprint}
+
+To our knowledge, based on the sources listed in Section~\ref{sec:related}, the following four Core
+ML-path observations are not in print:
+\begin{itemize}
+  \item compile time and loadable-instance count versus the number of enumerated shapes; % claim: load-enumerated-shapes-compile-time, load-enumerated-shapes-instance-count
+  \item iPhone load failures by chunk depth, shape set and attention variant (one attempt per cell;
+    model partly inferred); % claim: limits-iphone-layers-per-chunk-4b, limits-boundary-depends-on-variant, limits-prefill-length-10-layers, limits-decode-length-vs-layers
+  \item an observation, by an unrecorded method and only at some lengths, that single-token attention
+    against a state was placed on the ANE while the stateless form was not; % claim: ops-decode-attention-with-state
+  \item CPU-to-ANE crossovers versus sequence length on an iPhone (device partly
+    probable). % claim: ops-conv2d-crossover-iphone14, ops-mlp-crossover
+\end{itemize}
+The closest published observations concern other mechanisms: first-load compile time growing with the
+number of static function widths under Core AI \citep{vakharwala2026anemone}, per-process caps on loaded
+or compiled ANE programs on the direct path \citep{bryngelson2026aneguide,kumaresan2026orion}, and a lower
+ANE decoder latency with the cache in Core ML state than as input \citep{orhon2025whisperkit}, which concerns
+latency, not placement. Other observations agree with published work: palettization latency by group size
+\citep{coremltools2024palettizationperf}; the compile-time cost of splitting attention
+\citep{apple2022mlstablediffusion}; a per-dimension tensor limit
+\citep{antmikinka2024aneguidelines,bryngelson2026aneguide}; palettized weights running faster than fp16
+\citep{bryngelson2026aneguide,shahir2026weightencoding}; throughput falling with context
+\citep{bryngelson2026roofline} (on the direct path; self-reported on the Core ML path
+\citep{majima2026coremlllm}; on Snapdragon NPUs \citep{cai2026npuready}); Apple's layout rules
+\citep{apple2022anetransformers}; the CPU's advantage on small work \citep{bryngelson2026aneforge}; per-block
+integer weights failing on the ANE \citep{coreaimodels2026issue279}; ExecuTorch's statement that
+\texttt{RangeDim} models leave the ANE \citep{executorch2026coremlpartitioner}; and Apple's recommendation of
+enumerated shapes for performance \citep{coremltools2024flexibleinputs}.

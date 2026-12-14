@@ -1,0 +1,20 @@
+{
+  "test_texts": [
+    "Hello world!",
+    "This is a test sentence.",
+    "The quick brown fox jumps over the lazy dog.",
+    "Testing tokenization with special characters: @#$%^&*()",
+    "Numbers and mixed content: 123 test 456",
+    "Multi-line text with\nline breaks included",
+    "Unicode characters: 你好世界 🌍 café naïve",
+    "Empty lines below:\n\nAbove was an empty line.",
+    "Very long sentence that might test the tokenizer's ability to handle extended text with many words and various punctuation marks, including commas, periods, exclamation points, and question marks?",
+    "Code-like content: function test() { return \"hello\"; }",
+    "Mixed languages: Hello 世界 Bonjour мир",
+    "Repeated words: test test test test",
+    "Special whitespace:\ttabs\tand\t\tmultiple\t\tspaces",
+    "JSON-like structure: {\"key\": \"value\", \"number\": 42}",
+    "Quotes and escapes: \"He said, 'Hello!'\"",
+    "Newlines and tabs: Line 1\n\tIndented line 2\nLine 3"
+  ]
+}

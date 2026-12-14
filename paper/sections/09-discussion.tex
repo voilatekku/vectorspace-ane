@@ -1,0 +1,203 @@
+% FLAG: telemetrydeck2026ios is a living page: archive a snapshot before submission, or the 39 % figure can no longer be checked.
+\section{Discussion}\label{sec:discussion}
+
+\subsection{Comparison with Apple's Core AI recipe}\label{subsec:disc-coreai}
+
+Apple's iOS recipe for the ANE (coreai-models, 2026-06-08) shares the overall structure of our 2025 design;
+we know of no influence in either direction. Both use static shapes from a finite set of cache lengths,
+separate prompt-processing and decode entry points (\texttt{prompt\_opt}, \texttt{extend}), a fixed-size
+cache, and palettized weights \citep{apple2026coreaimodels,apple2026nerules}. The mechanism differs: Apple
+generates a ladder of static functions from one dynamic export (cache lengths doubling from 256, query
+lengths 8, 16 and 64) and its Swift engine picks a rung per step \citep{apple2026coreaimodels}, whereas we
+used enumerated shapes of one stateful Core ML model, which Apple's rules, prescribing one function per
+static shape configuration, do not use \citep{apple2026nerules}. Supporting Information S3 covers each
+2025 technique in a table.
+
+Apple's design is better in several respects. Its functions live in one asset, and Forge reports from its
+own measurements one resident weight copy across Core AI entry points, against one copy per loaded function
+for Core ML multifunction models \citep{anemllforge2026multifunctionmemory}. Our prefill and ext models are
+separate packages, so each chunk's weights are stored twice, and for buckets above 64 the runtime swaps
+decoders on the request path (Section~\ref{subsec:impl-runtime}). Apple's ladder has query lengths of 8 and
+16 where our ext model takes one token, leaves graph segmentation to the compiler \citep{wwdc2026meetcoreai},
+fills masks with a finite value, precomputes rotary tables outside the model \citep{apple2026nerules}, and
+ships maintained tooling with a \texttt{CoreAILanguageModel} for Foundation Models sessions
+\citep{apple2026fmcoreaisession}. Our runtime uses true $-\infty$ masks and fp16 position ids, reuses no
+cache across turns, and carries the defects of Section~\ref{subsec:audit-defects}.
+
+The Core ML path remains relevant for three reasons. First, coverage: Core AI requires OS~27
+\citep{apple2026coreai}; one telemetry sample, which includes iPadOS and is skewed toward small developers'
+apps, placed about 39\,\% of devices below iOS~27 at the end of November 2026 \citep{telemetrydeck2026ios};
+and ahead-of-time compilation targets only A17 Pro or later and M1 or later \citep{apple2026coreaiaot}, which
+excludes the A16 iPhone of our records. Second, size: Apple advises iOS models under 2~GB
+\citep{apple2026nerules}, and third-party Core AI runtimes chunk models again
+\citep{vakharwala2026anemone,anemllforge2026multifunctionmemory}. Third,
+validation: Core AI's compute unit is a preference with fallback \citep{apple2026specializationoptions}, an
+independent assessment recommends keeping Core ML for now \citep{mlcommons2026coreai}, and silent wrong
+results on the ANE have been reported \citep{appleforums2026sdxl,coreaimodels2026issue279}. Because neither
+\texttt{.cpuAndNeuralEngine} nor Core AI's compute-unit preference guarantees placement, either path must be
+checked against a reference.
+
+The cache write path differs most. Apple's 2026 rules make the split of our ext decoder the official ANE
+pattern: the graph contains no KV writes, receives the past cache, and returns the new keys and values,
+which the caller writes outside the graph; they warn against ``stateful transforms'' for token generation
+because their state resets between calls, prescribing read-only cache I/O on the Neural Engine and a
+stateful export wrapper on the GPU \citep{apple2026nerules}. In our design the writer is a Core ML model
+sharing the \texttt{MLState} instead of host code (Section~\ref{subsec:design-state}): the large graphs
+never write the state, but correctness depends on how the operating system executes the writer, and the
+2026 audit found the 2025 writer wrong on macOS~26.5.2; an in-graph write at a runtime index fails the same
+way there, whereas a host-side write does not depend on it (Section~\ref{subsec:audit-defects}). Under Core
+AI, Forge reports in-graph cache writes losing ANE placement and a shared-state writer program failing to
+compile (self-reported) \citep{anemllforge2026coreaiportnotes}. As of October 2026 Apple had published no
+comparison of Core AI with Core ML \citep{mlcommons2026coreai}, and we found no published comparison of the
+two cache-write paths; we make none.
+
+\subsection{Generality to other NPUs}\label{subsec:disc-npus}
+
+The constraints that shaped the design are not specific to the ANE: every NPU language-model toolchain in
+the vendor documentation we read compiles fixed-shape graphs ahead of time, separates prefill from decode
+and fixes a maximum context, and length buckets are standard on statically compiled datacenter accelerators
+\citep{executorch2026qnnllama,intel2026openvinonpu,google2026litertlmnpu,awsneuron2024rn,park2026lens}. What
+we found no counterpart for are the measures specific to fp16 activations, the LM-head split and the
+log-domain norm (sources and detail in Supporting Information S5; nothing there was run).
+
+\subsection{Bucket selection as an open problem}\label{subsec:disc-buckets}
+
+Our code contains at least five bucket lists, none with a recorded rationale:
+\texttt{[64, 256, 512, 1024, 2048]} on 2025-06-15,
+% prov: PROVENANCE.md 3.2 e97d621
+\texttt{[64, 1024, 4000, 8000]} on 2025-06-22,
+% prov: PROVENANCE.md 3.2 f0dad6d
+and \texttt{[64, 1000]}, \texttt{[64, 500, 1000, 2000, 4000]} and \texttt{[64, 2500, 4500]} in later
+notebook conversions.
+% source: converter/README.md (configurations actually run); converter/experiments/notebooks/attnTry.ipynb, stride.ipynb, condSeq.ipynb
+Selection was always the first bucket strictly larger than the prompt.
+% prov: PROVENANCE.md 3.2 d25732f
+The records touch four cost terms, as single readings: compile time rose and the number of loadable
+instances fell with the number of enumerated shapes (Figure~\ref{fig:shapes});
+% claim: load-enumerated-shapes-compile-time, load-enumerated-shapes-instance-count
+the end-to-end rate fell as the fixed context window grew (Figure~\ref{fig:context}a; one window per build,
+device inferred);
+% claim: context-length-table
+and on the iPhone the load boundary of 4B chunks moved with the shape set and the attention variant
+(Figure~\ref{fig:limits}).
+% claim: limits-iphone-layers-per-chunk-4b, limits-boundary-depends-on-variant
+
+The literature leaves the choice open. LENS calls bucket selection a key decision on datacenter NPUs,
+finds latency not monotonic in bucket size, and predicts latency rather than choosing buckets, leaving
+operators an empirical search \citep{park2026lens}. A study on a statically compiled datacenter NPU selects
+batch-size buckets and leaves compile cost out of its objective \citep{jang2026toolwaiting}; mobile systems
+use fixed-size chunks or standard graphs \citep{xu2025llmnpu,chen2025heteroinfer}. In the sources we found,
+no work treats bucket choice on a phone or laptop, where first-load compilation and memory bound the number
+of shapes.
+
+As a problem formulation, not evaluated, let a request have prompt length $N$ and generate $G$ tokens,
+and let $j(n) = \min\{j : W_j > n\}$ be the bucket in use at length $n$, so that the hop policy is
+fixed. A bucket set $\mathcal{W} = \{W_0, \dots, W_k\}$ with $W_0 = 64$ then costs
+\begin{equation}
+  C(\mathcal{W}) = \mathrm{E}_{N,G}\Big[\, P\big(W_{j(N)}\big)
+    + \sum_{n=N}^{N+G-1} D\big(W_{j(n)}\big) \Big] + \lambda\, K(\mathcal{W}),
+  \qquad \mathcal{W} \in \mathcal{F},
+  \label{eq:bucket-cost}
+\end{equation}
+where $P$ is the prefill cost of a bucket, $D$ the cost of one decode step, $K$ the first-load cost of
+the whole set, $\lambda$ the weight of first loads relative to requests, and $\mathcal{F}$ the sets for
+which every chunk loads on the target device and configuration. With the \texttt{where} writer, $D$ also
+carries a term set by $W_{\max}$ (Section~\ref{subsec:design-state}). Our records hold single readings
+related to $K$, $D$ and $\mathcal{F}$ and nothing on the length distribution, so
+Equation~(\ref{eq:bucket-cost}) is not fitted here.
+
+\subsection{Lessons for practitioners}\label{subsec:disc-lessons}
+
+Each lesson rests on evidence in Sections~\ref{sec:observations} and~\ref{sec:audit}.
+
+\begin{itemize}
+\item \emph{Validate end to end against a float32 reference on every OS and toolchain release.} The
+  defective 2025 mask went unnoticed through every 2025 run, yet a forced-stream comparison with the
+  reference exposes it at once as logit errors of 1.45--4.85; the writer defect appeared on a later OS
+  (Section~\ref{subsec:audit-defects}).
+  % source: converter/TESTED_VERSIONS.md §3
+\item \emph{Keep probes for OS-dependent state behavior.} An eight-slot model that writes positions 0,
+  2, 5 and 7 and reads them back, a few lines of code, shows the slot-0 defect of both write forms; the
+  release runs such a probe at conversion, but it tests the conversion machine, not the device
+  (Sections~\ref{subsec:audit-defects} and~\ref{subsec:audit-defaults}).
+  % source: converter/TESTED_VERSIONS.md §4
+\item \emph{Treat compute units as requests.} Every 2025 placement statement is a plan or an unrecorded
+  observation, and even the Xcode reports were run with compute units \emph{all}; inspect
+  \texttt{MLComputePlan} for the compute units the app will request.
+  % claim: xcode-all-ops-prefer-ane
+\item \emph{Budget compile time per enumerated shape.} In our one recorded series, compile time grew
+  3.7-fold from one to six shapes, while the number of loadable instances fell only from 13 to 11; in
+  these records the cost of more shapes showed mainly in compile time.
+  % claim: load-enumerated-shapes-instance-count
+  % claim: load-enumerated-shapes-compile-time
+\item \emph{Probe load boundaries on the target device and configuration.} The $-14$ boundary moved
+  with the shape set and the attention variant (Section~\ref{subsec:obs-limits}).
+  % claim: limits-boundary-depends-on-variant
+\item \emph{Keep fp16 positions out of the graph.} Position ids above 2048 cannot be represented
+  exactly in fp16, so in the exported 2500--8000 buckets neighboring tokens share a rotary position
+  (Section~\ref{subsec:design-slot0}); Apple's rules precompute cosine and sine \citep{apple2026nerules}.
+\item \emph{Record units, devices, toolchain versions and repetitions.} Most ledger rows carry an
+  inferred unit, and outside the Xcode reports no measurement was repeated as an experiment
+  (Table~\ref{tab:evidence}); the only within-condition spread on record comes from two incidental duplicates.
+  % claim: metric-units-inferred, absent-repetitions; source: data/tidy/*.csv (unit certainty)
+\item \emph{Do not patch installed libraries.} The 2025 setup edited coremltools and overwrote
+  files in site-packages, which no version pin records; the edit was not even needed by the final
+  design (Sections~\ref{subsec:design-buckets} and~\ref{subsec:impl-quant}).
+  % source: converter/README.md "The coremltools hand-edit is not needed any more"
+\item \emph{Keep calibration and evaluation data disjoint.} Our perplexity conversations are drawn from the
+  start of the split the palettizer was calibrated on, and lie inside its rows for the 512-sample
+  configuration committed from 2025-09-01 on; how many samples calibrated the evaluated checkpoints is not
+  recorded (Section~\ref{subsec:audit-defects}, item~(d)).
+  % source: quantization/README.md "Calibration data, and its overlap with the evaluation set"
+\end{itemize}
+
+\subsection{Threats to validity}\label{subsec:disc-threats}
+
+\emph{Construct validity.} TTFT and tokens/s follow the runtime's timers, whose rules differ between
+records (Section~\ref{subsec:method-metrics}), and MLX figures come from another clock.
+% claim: metric-ttft-definition, metric-tps-definition, metric-mlx-different-clock
+Placement statements are plans or unrecorded observations (Section~\ref{subsec:obs-reading}), and no plan
+exists for the final models.
+% claim: xcode-all-ops-prefer-ane
+Our perplexity is a per-conversation chat-template metric, evaluated on the first conversations of the
+palettizer's calibration split; it is neither held out nor comparable with corpus perplexity.
+% claim: perplexity-no-held-out, perplexity-swift-vs-torch-gap
+
+\emph{Internal validity.} The single-reading caveats of Section~\ref{subsec:obs-reading} apply; units and devices are often inferred, some labels were decoded by analogy, and models,
+quantization and toolchain versions were not recorded per run.
+% claim: absent-repetitions, metric-units-inferred, setup-devices, palettization-4b-single-layer-mac, setup-coremltools, xcode-all-ops-prefer-ane
+The tester app's shapes were edited between experiments, and its entitlements affect instance counts.
+% source: tools/model-tester/README.md
+The Core ML accuracy figures and the open status of the writer defect on the 2025 OS versions are as
+stated in Section~\ref{subsec:audit-defects}. The 16 values read
+off eight screenshots may contain transcription errors.
+% source: data/README.md (screenshot transcription)
+The gap between Swift and PyTorch perplexity for the same checkpoint was never investigated; the mask
+deviation, true $-\infty$ masks, fp16 position ids and rotary angles, the clamp in the norm and embedding
+palettization are untested hypotheses, not findings.
+% claim: perplexity-swift-vs-torch-gap
+
+\emph{External validity.} Our runtime's records come from two devices and toolchains recorded only in part
+(Section~\ref{subsec:method-sources}), and the final pipeline ran Qwen3 only.
+% claim: setup-devices, setup-coremltools
+The $-14$ boundaries may be specific to the toolchain (Section~\ref{subsec:obs-limits}). Nothing here
+describes current devices or operating systems.
+
+\emph{Provenance.} The limits of the dated record are those of Section~\ref{subsec:method-provenance}:
+author-controlled timestamps, no independent anchor obtained, histories not yet deposited, a bulk first
+commit, two unconnected lines of history, and seven milestone rows checked on the scrubbed side only.
+% prov: PROVENANCE.md 3.2 dab22e2; PROVENANCE.md 2 5bc9449
+
+\emph{Prior-art search.} Our search covers the sources listed in Section~\ref{sec:related}, accessed
+on 2026-12-13. Private or unpublished work by others cannot be excluded, and ANEMLL's code was in view
+from our first conversion commit \citep{anemll2025repo}.
+% prov: PROVENANCE.md 3.2 dab22e2
+
+\emph{Audit.} The audit's coverage is limited as stated in Section~\ref{subsec:audit-limits}: a tiny
+random-weight model, contexts up to 256, another platform, and the Python port of the runtime protocol;
+of the 11 complete test sessions, five had a wrong result or crashed, for causes not found.
+% source: converter/TESTED_VERSIONS.md "Environment of the test run", "Reliability of the test session", "Not tested"
+
+\emph{Author.} We evaluate our own work as a single author, with AI assistance for auditing and drafting
+(see the back matter). The mitigations are the ledger, the scripts that cut every number from its raw
+line, the do-not-quote rules applied throughout, and the release of the raw notes.

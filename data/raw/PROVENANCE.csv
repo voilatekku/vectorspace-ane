@@ -1,0 +1,34 @@
+raw_file,source_repo,source_path,copied_at_commit,last_modifying_commit,last_modifying_commit_date,first_commit,first_commit_date,commits_touching_file,lines,sha256_of_raw_file,edits
+AneFactory/speedTest.md,AneFactory,speedTest.md,c10fd50,df068e5,2025-08-29T21:08:35+09:00,3e41243,2025-07-18T11:38:30+09:00,14,282,8d17c04dca4d744a40d523bd7bfaac649a6bfc8400ab8f9709fb46a3df2afbf1,none (byte-identical)
+AneFactory/speedTest2.md,AneFactory,speedTest2.md,c10fd50,0f974d1,2025-08-11T21:10:33+09:00,4f555ff,2025-08-05T21:38:53+09:00,11,198,93bf79215414dd867190338b76128f967dec6ac06cecf03f286aa043e9a1b7d5,none (byte-identical)
+AneFactory/speedTestP.md,AneFactory,speedTestP.md,c10fd50,263d323,2025-08-10T22:31:53+09:00,145e279,2025-08-10T01:24:39+09:00,3,33,d89aa3a6c64ddf4c22be293ecaced78c2b5be8b8ef09dcb3353b533522c5f022,"lines 29-33 elided (coding-assistant prompt text written by the author, not measurement data)"
+AneFactory/temp.md,AneFactory,temp.md,c10fd50,56e0763,2025-07-28T14:07:09+09:00,9dfa439,2025-07-06T02:08:49+09:00,5,149,de0d0c198bbb0513f4fc402796df68e0a789f208ad3127e7a5362c04b9476f74,none (byte-identical)
+AneFactory/perplexity.md,AneFactory,perplexity.md,c10fd50,16640e0,2025-09-07T13:34:57+09:00,f485faa,2025-08-23T22:52:50+09:00,5,41,b716e252164f0e4646a122d5a69059010284be7736e56efc1d8bd12ae973941b,none (byte-identical)
+VectorSpaceAppScreenshots/speeddata.md,VectorSpaceAppScreenshots,speeddata.md,1d93da4,1d93da4,2026-08-29T22:46:05+09:00,1d93da4,2026-08-29T22:46:05+09:00,1,14,9a94c6ffac99b56a3e2d6ae644f7163a5ac4920cc0b59154a16b3a91f3f8e79a,none (byte-identical)
+AneFactory/history/perplexity.md@f485faa,AneFactory,perplexity.md,f485faa,f485faa,2025-08-23T22:52:50+09:00,f485faa,2025-08-23T22:52:50+09:00,1,42,862921c0e4d6611d10add288f56f420881e37d5e5df287317186a4f663481c08,none (byte-identical)
+AneFactory/history/speedTest.md@1a357a7,AneFactory,speedTest.md,1a357a7,1a357a7,2025-07-29T14:41:22+09:00,3e41243,2025-07-18T11:38:30+09:00,10,260,d15ef30b1eda66f6dd54cc7137eb7b288f4f9258cf33077c9876c2a85ab30215,none (byte-identical)
+AneFactory/history/speedTest2.md@5093d11,AneFactory,speedTest2.md,5093d11,5093d11,2025-08-09T17:53:36+09:00,4f555ff,2025-08-05T21:38:53+09:00,9,171,e248af99ed18b69430e7799a3d63d48d7afbc366cd311ea6fb25b1a2f9db2c05,none (byte-identical)
+excerpts.md#converter-seqlen-comment,AneFactory,converter.py,c10fd50,c10fd50,2026-08-29T22:46:02+09:00,,,,11-18,,excerpt; absolute paths elided
+excerpts.md#converter-seqlen-comment-july-snapshot,vscoreml,converter.py,2422c1c,7d39d21,2025-07-05T14:35:34+09:00,,,,11-18,,excerpt; absolute paths elided
+excerpts.md#palettizer-calibration-config,AneFactory,converter.py,c10fd50,c10fd50,2026-08-29T22:46:02+09:00,,,,292-313,,excerpt; absolute paths elided
+excerpts.md#calibration-dataset-loader,AneFactory,wa8a.py,c10fd50,9dfa439,2025-07-06T02:08:49+09:00,,,,169-173,,excerpt; absolute paths elided
+excerpts.md#perplexity-data-loading,AneFactory,perplexity_evaluator.py,c10fd50,18633f4,2025-09-06T23:32:34+09:00,,,,30-46,,excerpt; absolute paths elided
+excerpts.md#perplexity-swift-logits,AneFactory,perplexity_evaluator.py,c10fd50,18633f4,2025-09-06T23:32:34+09:00,,,,109-115,,excerpt; absolute paths elided
+excerpts.md#perplexity-evaluate,AneFactory,perplexity_evaluator.py,c10fd50,18633f4,2025-09-06T23:32:34+09:00,,,,137-172,,excerpt; absolute paths elided
+excerpts.md#vstimer-current,VectorSpace,Sources/VectorSpace/VSTimer.swift,129f7ba,3cd7a1e,2025-11-10T15:17:38+09:00,,,,29-50,,excerpt; absolute paths elided
+excerpts.md#vstimer-before-2025-11-10,VectorSpace,Sources/VectorSpace/VSTimer.swift,b712fad,b712fad,2025-08-20T01:08:12+09:00,,,,29-40,,excerpt; absolute paths elided
+excerpts.md#timer-at-2025-07-30,VectorSpace,Sources/VectorSpace/Timer.swift,3567ea9,e5804ca,2025-05-04T22:57:07+09:00,,,,29-40,,excerpt; absolute paths elided
+excerpts.md#package-test-print-at-2025-07-30,VectorSpace,Tests/VectorSpaceTests/VectorSpaceTests.swift,3567ea9,ac7db82,2025-07-28T14:06:55+09:00,,,,7-41,,excerpt; absolute paths elided
+excerpts.md#package-test-meta-at-2025-07-29,VectorSpace,Tests/VectorSpaceTests/extensions.swift,528ad69,528ad69,2025-07-29T22:56:34+09:00,,,,12-14,,excerpt; absolute paths elided
+excerpts.md#package-test-meta-at-2025-07-28,VectorSpace,Tests/VectorSpaceTests/extensions.swift,ac7db82,ac7db82,2025-07-28T14:06:55+09:00,,,,12-14,,excerpt; absolute paths elided
+excerpts.md#load-error-minus-14,VectorSpace,Sources/VectorSpace/ModelLoader.swift,129f7ba,cc378e6,2025-09-09T15:27:14+09:00,,,,301-312,,excerpt; absolute paths elided
+excerpts.md#tester-timing-ms,VSModelTester,test/MLModelViewModel.swift,495627e,495627e,2026-08-29T22:46:02+09:00,,,,228-252,,excerpt; absolute paths elided
+excerpts.md#tester-timing-label,VSModelTester,test/SingleModelView.swift,495627e,9ef55fc,2025-08-06T15:46:26+09:00,,,,84-88,,excerpt; absolute paths elided
+excerpts.md#tester-pressure-load,VSModelTester,test/MLModelViewModel.swift,495627e,495627e,2026-08-29T22:46:02+09:00,,,,93-160,,excerpt; absolute paths elided
+excerpts.md#tester-pressure-stepper,VSModelTester,test/PressureTestView.swift,495627e,f476ba1,2025-07-20T01:05:18+09:00,,,,35-41,,excerpt; absolute paths elided
+excerpts.md#pinned-coremltools-version,vscoreml,requirements.txt,2422c1c,a2bb8ce,2025-07-05T14:58:05+09:00,,,,19-19,,excerpt; absolute paths elided
+excerpts.md#perplexity-evaluate-at-2025-08-30,AneFactory,perplexity_evaluator.py,8b35081,19ecc53,2025-08-30T13:07:01+09:00,,,,221-260,,excerpt; absolute paths elided
+excerpts.md#perplexity-swift-timeout-at-2025-08-30,AneFactory,perplexity_evaluator.py,8b35081,19ecc53,2025-08-30T13:07:01+09:00,,,,275-300,,excerpt; absolute paths elided
+excerpts.md#package-test-meta-at-2025-08-26,VectorSpace,Tests/VectorSpaceTests/extensions.swift,7410260,7410260,2025-08-26T18:11:40+09:00,,,,12-12,,excerpt; absolute paths elided
+AneFactory/perplexity.ipynb.outputs.md,AneFactory,perplexity.ipynb,all commits,16640e0,2025-09-07T13:34:57+09:00,8b35081,2025-08-30T14:37:45+09:00,14,,,extracted outputs; absolute paths elided; repetitive lines collapsed
+AneFactory/benchmark.ipynb.outputs.md,AneFactory,benchmark.ipynb,all commits,2913cf5,2025-09-09T00:39:00+09:00,18633f4,2025-09-06T23:32:34+09:00,3,,,extracted outputs; absolute paths elided; repetitive lines collapsed

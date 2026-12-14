@@ -1,0 +1,69 @@
+Three-way LM head (and forced eager attention) for Hugging Face Qwen3.
+
+Upstream : transformers v4.52.4, src/transformers/models/qwen3/modeling_qwen3.py
+           (byte-identical in v4.52.0 ... v4.52.4)
+           sha256 69d13b8f2ea9fae48ce595c90b00df7a3df478a9a66fbcdf970f964a4e2bc462
+Result   : sha256 1b569d6fade58441370fa80a35b9b7c3425cd8130207a2720de623d45a8cbab4
+           (VSQuant/modeling_qwen3.py as of 2025-09-03)
+Apply    : cd <transformers source checkout at v4.52.4> && patch -p1 < this-file
+           or: python scripts/apply_patches.py apply
+
+NOTE: VSQuant installed transformers==4.53.2 and then overwrote its modeling_qwen3.py
+with the *result* of this patch, i.e. a 4.52-era file inside a 4.53.2 install. This
+diff does NOT apply to the 4.53.2 file. Upstream licence: Apache-2.0.
+
+--- a/src/transformers/models/qwen3/modeling_qwen3.py
++++ b/src/transformers/models/qwen3/modeling_qwen3.py
+@@ -223,14 +223,14 @@
+             key_states, value_states = past_key_value.update(key_states, value_states, self.layer_idx, cache_kwargs)
+ 
+         attention_interface: Callable = eager_attention_forward
+-        if self.config._attn_implementation != "eager":
+-            if self.config._attn_implementation == "sdpa" and kwargs.get("output_attentions", False):
+-                logger.warning_once(
+-                    "`torch.nn.functional.scaled_dot_product_attention` does not support `output_attentions=True`. Falling back to "
+-                    'eager attention. This warning can be removed using the argument `attn_implementation="eager"` when loading the model.'
+-                )
+-            else:
+-                attention_interface = ALL_ATTENTION_FUNCTIONS[self.config._attn_implementation]
++        # if self.config._attn_implementation != "eager":
++        #     if self.config._attn_implementation == "sdpa" and kwargs.get("output_attentions", False):
++        #         logger.warning_once(
++        #             "`torch.nn.functional.scaled_dot_product_attention` does not support `output_attentions=True`. Falling back to "
++        #             'eager attention. This warning can be removed using the argument `attn_implementation="eager"` when loading the model.'
++        #         )
++        #     else:
++        #         attention_interface = ALL_ATTENTION_FUNCTIONS[self.config._attn_implementation]
+ 
+         attn_output, attn_weights = attention_interface(
+             self,
+@@ -661,6 +661,12 @@
+         self.vocab_size = config.vocab_size
+         self.lm_head = nn.Linear(config.hidden_size, config.vocab_size, bias=False)
+ 
++        vocab_per_head = config.vocab_size // 3
++        vocab_remainder = config.vocab_size % 3
++        self.lm_head_1 = nn.Linear(config.hidden_size, vocab_per_head, bias=False)
++        self.lm_head_2 = nn.Linear(config.hidden_size, vocab_per_head, bias=False)
++        self.lm_head_3 = nn.Linear(config.hidden_size, vocab_per_head + vocab_remainder, bias=False)
++
+         # Initialize weights and apply final processing
+         self.post_init()
+ 
+@@ -743,8 +749,15 @@
+         hidden_states = outputs.last_hidden_state
+         # Only compute necessary logits, and do not upcast them to float if we are not computing the loss
+         slice_indices = slice(-logits_to_keep, None) if isinstance(logits_to_keep, int) else logits_to_keep
+-        logits = self.lm_head(hidden_states[:, slice_indices, :])
+ 
++        # logits = self.lm_head(hidden_states[:, slice_indices, :])
++
++        last_embed = hidden_states[:, slice_indices, :]
++        logits_1 = self.lm_head_1(last_embed)
++        logits_2 = self.lm_head_2(last_embed)
++        logits_3 = self.lm_head_3(last_embed)
++        logits = torch.cat([logits_1, logits_2, logits_3], dim=2)
++
+         loss = None
+         if labels is not None:
+             loss = self.loss_function(logits=logits, labels=labels, vocab_size=self.config.vocab_size, **kwargs)

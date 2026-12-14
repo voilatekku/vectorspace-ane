@@ -1,0 +1,12 @@
+# gitleaks configuration for this directory. It is picked up automatically by
+#   gitleaks dir quantization
+# and keeps the default rule set. The only addition is an allowlist entry for a false
+# positive: the generic-api-key rule sees the word "Tokenizer" followed by the Python class
+# name "Qwen3ForCausalLM" (an import line in two scripts/notebooks and a docstring in the
+# vendored transformers files) and takes the class name for a secret.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Python class name mistaken for a secret after the word 'Tokenizer'"
+regexes = ['''^Qwen3ForCausalLM$''']

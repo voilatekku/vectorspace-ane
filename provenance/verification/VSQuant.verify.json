@@ -1,0 +1,74 @@
+{
+ "repo": "VSQuant.git",
+ "commits_original": 24,
+ "commits_scrubbed": 24,
+ "date_pairs_identical": true,
+ "first_author_date": "2025-07-12T14:47:46+09:00",
+ "last_author_date": "2025-09-05T22:44:20+09:00",
+ "branches": {
+  "main": {
+   "commits_original": 24,
+   "commits_scrubbed": 24,
+   "first": "2025-07-12T14:47:46+09:00",
+   "last": "2025-09-05T22:44:20+09:00",
+   "head_original": "2e09d11",
+   "head_scrubbed": "9de6330"
+  }
+ },
+ "commit_map_bijective": true,
+ "parents_and_dates_preserved_per_commit": true,
+ "commits_with_unchanged_tree": 0,
+ "distinct_identities_original": 3,
+ "distinct_identities_scrubbed": 1,
+ "only_neutral_identity": true,
+ "fsck_exit": 0,
+ "fsck_output_lines": 0,
+ "unreachable_objects": 0,
+ "log_p_bytes": 2455845,
+ "grep_counts": {
+  "hf_[A-Za-z0-9]{20,}": 0,
+  "ghp_": 0,
+  "github_pat_": 0,
+  "gho_/ghs_/ghu_/ghr_": 0,
+  "private key block": 0,
+  "/Users/<x> other than /Users/USER/": 0,
+  "escaped \\/Users\\/<x> other than USER": 0,
+  "/Volumes/<x> other than /Volumes/VOLUME/": 0,
+  "/var/folders/<x> other than placeholder": 0,
+  "@gmail": 0,
+  "e-mail address other than the neutral one": 0,
+  "xcuserdata as a tracked path": 0,
+  "xcuserdata mentioned in file content, e.g. a .gitignore rule (informational)": 0,
+  "mobileconfig": 0,
+  ".DS_Store as a tracked path": 0,
+  "DEVELOPMENT_TEAM with a value": 0,
+  "serialNumber/deviceID/displayName with a value": 0,
+  "Created by <someone else>": 0,
+  "***REMOVED*** markers (informational)": 7,
+  "device literals from original (serials, device IDs, device names)": 0,
+  "personal-name tokens from original identities/paths (case-insensitive)": 0,
+  "original e-mail addresses": 0,
+  "personal voice transcript": 0
+ },
+ "grep_all_zero": true,
+ "distinct_paths_in_history": 14,
+ "paths_in_deleted_categories": 0,
+ "blobs": 43,
+ "largest_blob_bytes": 1291091,
+ "gitleaks_default_rules": {
+  "exit": 1,
+  "findings": 5,
+  "by_rule_and_file": {
+   "generic-api-key in ptq.ipynb": 2,
+   "generic-api-key in modeling_qwen3_ext.py": 1,
+   "generic-api-key in modeling_qwen3.py": 1,
+   "generic-api-key in w8a8New.ipynb": 1
+  }
+ },
+ "gitleaks_with_documented_allowlist": {
+  "exit": 0,
+  "findings": 0,
+  "by_rule_and_file": {}
+ },
+ "ALL_CHECKS_PASSED": true
+}

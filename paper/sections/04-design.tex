@@ -1,0 +1,391 @@
+% Notation: \texttt{decoderPrefill}$_i$ etc. (as in figures/architecture.tex) stands for the package names
+% decoderPrefill{i}, decoderExt{i}, prefillCache{i}, extCache{i}.
+\section{Design}\label{sec:design}
+
+This section describes the design as it stood at the end of 2025, which the release reproduces: what each
+model is meant to compute, not what it was verified to compute (Section~\ref{sec:audit}). Where our notes
+record no reason for a choice, we say so; Supporting Information S4 gives further detail.
+
+\subsection{Goals and constraints}\label{subsec:design-goals}
+
+The design runs Qwen3-family decoder-only models \citep{yang2025qwen3} through the public Core ML API of
+iOS~18 and macOS~15 (coremltools 8.x), requesting the ANE, primarily for Qwen3-0.6B; Qwen3-4B chunks were
+also built for the iPhone (Section~\ref{subsec:obs-limits}). Four goals shaped it: a short conversation should not pay
+for the largest context window although shapes are fixed at conversion; every model must load on the
+device; the next-token logits should sit at a fixed output index; and every intermediate must stay within
+the fp16 range (Section~\ref{sec:background}).
+
+We use these symbols: buckets $W_0 = 64 < W_1 < \dots < W_k$ with $W_{\max} = W_k$; prompt length $N$;
+0-based position $p$; chunk $i$ with $L_i$ consecutive decoder layers; hidden size $H$; $n_{\mathrm{kv}}$
+key-value heads of dimension $d_h$, fewer than the query heads in grouped-query attention
+\citep{ainslie2023gqa}; vocabulary size $V$. For Qwen3-0.6B, $H = 1024$, 28 layers, 16 query and
+$n_{\mathrm{kv}} = 8$ key-value heads with $d_h = 128$ (so the query width of 2048 differs from $H$), and
+$V = 151{,}936$.
+% source: converter/tests/test_coreml_patch.py (Qwen3-0.6B attention shapes); quantization/README.md (q_proj [2048, 1024])
+
+\subsection{The artifact set}\label{subsec:design-artifacts}
+
+Figure~\ref{fig:architecture} and Table~\ref{tab:design-artifacts} show the models of one conversion.
+Shared by all chunks are the token embedding \texttt{emb} and two mask models, \texttt{maskPrefill} and
+\texttt{maskPrefill64}, which compute the prefill mask from $W$ and $N-1$ (why the mask is a model is not
+recorded). Each chunk $i$ has a stateless prefill model \texttt{decoderPrefill}$_i$, used for buckets above
+64; an ext model \texttt{decoderExt}$_i$ that reads the cache, takes single-token steps and also prefills
+the 64 bucket; and two cache-writer models, \texttt{prefillCache}$_i$ and \texttt{extCache}$_i$, the only
+models that write the cache. An optional \texttt{head} computes the logits when the head is not fused into
+the last chunk. All models target iOS~18 / macOS~15, the first versions with Core ML state
+\citep{coremltools2024statefulmodels}, with fp16 tensors. The cache of chunk $i$ is one state tensor
+\texttt{kvCache} of shape $(2, L_i, W_{\max}, n_{\mathrm{kv}}, d_h)$. Every decoder also outputs its new
+keys and values as \texttt{kvs} of shape $(2, L_i, S, n_{\mathrm{kv}}, d_h)$ for its $S$ new rows;
+intermediate chunks output \texttt{hiddenStates} $(1, S, H)$ for all rows, and the last chunk keeps slot~0
+(ext) or the first 64 slots (prefill), normalizes them and, with the integrated head, outputs
+\texttt{logits0..2}; the runtime reads the logits of slot~0
+(\path{converter/src/anefactory/ne_models.py}). The runtime requests CPU+NE for all models except
+\texttt{emb} and the masks, which run on the CPU; the request allows ANE placement but does not guarantee
+it \citep{apple2026cpuandneuralengine}.
+
+\begin{figure}[tb]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/architecture.tex}}
+\caption{The exported artifact set (bottom) and one request through the runtime (top). \texttt{emb} and
+the two mask models are loaded with CPU-only compute units; the decoders, the cache writers and the
+optional head with \texttt{.cpuAndNeuralEngine}, which is a request to Core ML, not verified placement. Per
+chunk, the ext decoder and the two writers share one \texttt{MLState} sized for the largest bucket; the
+prefill decoder declares no state. Design intent as implemented in the release; what was verified by
+running is in Section~\ref{sec:audit}.}
+\label{fig:architecture}
+\end{figure}
+
+\begin{table}[b]
+\caption{Models of the artifact set (sources: \protect\path{converter/README.md}, \protect\path{runtime/README.md}).
+$j$ indexes the buckets; inputs are fp16 unless marked int32. Units: compute units requested by the
+runtime.}
+\label{tab:design-artifacts}
+\centering
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}l l >{\raggedright\arraybackslash}X l l@{}}
+\toprule
+Model & Per & Enumerated inputs & State & Units \\
+\midrule
+\texttt{emb} & set & \texttt{inputIds} (int32) $(1,1)$, $(1,W_j)$, $j=0..k$ & none & CPU \\
+\texttt{maskPrefill} & set & \texttt{seq\_len}, \texttt{index} (int32); output $(1,1,W,W)$ & none & CPU \\
+\texttt{maskPrefill64} & set & as above; output $(1,1,64,65)$ & none & CPU \\
+\texttt{decoderPrefill}$_i$ & chunk & \texttt{x} $(1,W_j,H)$, \texttt{mask} $(1,1,W_j,W_j)$,
+  \texttt{posIds} $(W_j,1)$, $j=1..k$ & none & CPU+NE \\
+\texttt{decoderExt}$_i$ & chunk & entry 0: \texttt{x} $(1,64,H)$, \texttt{mask} $(1,1,64,65)$,
+  \texttt{posIds} $(64,1)$; then per bucket $j=0..k$: \texttt{x} $(1,1,H{+}j)$, \texttt{mask}
+  $(1,1,1,W_j)$, \texttt{posIds} $(1,j{+}1)$ & reads & CPU+NE \\
+\texttt{prefillCache}$_i$ & chunk & \texttt{new\_kv} $(2,L_i,W_j,n_{\mathrm{kv}},d_h)$, $j=0..k$
+  & writes $0..W_j{-}1$ & CPU+NE \\
+\texttt{extCache}$_i$ & chunk & \texttt{new\_kv} $(2,L_i,1,n_{\mathrm{kv}},d_h)$, \texttt{position}
+  (int32) & writes $p$ & CPU+NE \\
+\texttt{head} (optional) & set & \texttt{lastEmb} $(1,1,H)$, $(1,64,H)$; outputs \texttt{logits0..2}
+  & none & CPU+NE \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Context buckets as enumerated shapes}\label{subsec:design-buckets}
+
+A bucket is one enumerated context length. One ext model per chunk serves every bucket through
+\texttt{ct.EnumeratedShapes}: entry~0 is a 64-token prefill, entry $j+1$ a single-token step in bucket $j$.
+The graph reads the lengths from the mask, whose last two dimensions give the new rows and the keys; their
+difference is the number of cache slots read. A decode step in bucket $j$ thus attends over $W_j - 1$
+cached slots plus the new key, so its attention arithmetic is set by $W_j$, not $W_{\max}$; in the MIL
+program the state is read whole and then sliced, and whether Core ML reads only the slice is not
+documented. Enumerated shapes rather than \texttt{RangeDim} follow Apple's guidance
+\citep{coremltools2024flexibleinputs}. The first bucket is 64 by a rule our notes state: a prompt shorter
+than 64 tokens is prefilled by the ext decoders and never needs the prefill models loaded
+(\path{converter/src/anefactory/model_loader.py}). A flexible context dimension of one stateful model was
+public from 2024: Apple's Llama example and a Hugging Face Mistral conversion declare the mask's key length
+as a \texttt{RangeDim} and read the state up to it, targeting the GPU
+\citep{apple2024llamacoreml,cuenca2024mistral}. We found no public design that enumerates this dimension
+to form buckets for the ANE.
+
+\paragraph{Distinct shape tuples per bucket.} In the single-token entries only the mask shape would change
+from bucket to bucket, and coremltools~8.x removes repeated shapes from an input's enumerated list
+(\path{converter/README.md}), so the lists of different inputs would no longer line up entry by entry. The
+final design pads each bucket's inputs differently (the ``index game'' of our notes): in bucket $j$,
+\texttt{x} carries $j$ extra channels and \texttt{posIds} $j$ extra columns, which the first graph
+operations slice off. Every list is then duplicate-free, so the July 2025 hand-edit of coremltools is no
+longer needed (Supporting Information S4.1).
+% source: converter/README.md "The coremltools hand-edit is not needed any more"; converter/TESTED_VERSIONS.md 5
+
+\paragraph{Selection and hop.} The runtime selects the first bucket with $W_j > N$, or $W_{\max}$ with
+front truncation (Section~\ref{subsec:impl-runtime}). When the sequence fills the bucket, it hops to bucket
+$j+1$ by changing the input shapes. Nothing is copied, because the state already has $W_{\max}$ slots.
+ANEMLL's variable context and Forge copy the valid entries into a larger cache at each transition
+\citep{anemll2026variablecontext,anemllforge2026specdecoding}; Anemone keeps one KV cache shared by the
+functions of a chunk \citep{vakharwala2026anemone}, and Apple's static engine binds the buckets of a cache
+allocated at the maximum context to one buffer \citep{apple2026coreaimodels}, so neither copies at a
+transition. The costs are a state sized for $W_{\max}$ and a compile time that, in our records, grows with
+the number of shapes (Section~\ref{subsec:obs-load}).
+% claim: load-enumerated-shapes-compile-time
+For the last recorded conversion of a Qwen3-0.6B (a 4-bit palettized checkpoint, identified by its name
+and 28 layers; buckets $[64, 500, 1000, 2000, 4000]$ in one chunk; \path{converter/README.md}), the state
+holds $2 \cdot 28 \cdot 4000 \cdot 8 \cdot 128 = 229{,}376{,}000$
+fp16 values, about 459~MB per request (arithmetic, not a measurement). How to choose the bucket set is open
+(Section~\ref{subsec:disc-buckets}).
+
+\subsection{Separate prefill and decode models}\label{subsec:design-split}
+
+A prefill processes many rows per call; a decode step, one row against a long cache. Our single-operator
+records show the ANE behind the CPU on very small work and ahead on long sequences
+(Section~\ref{subsec:obs-ops}),
+% claim: ops-conv2d-crossover-iphone14, ops-mlp-crossover, ops-ane-dispatch-floor
+so a one-call prefill suits the ANE, and the decode step is where formulation matters. The 64 bucket is
+prefilled by the ext model, larger buckets by the prefill models, which the runtime loads on demand and
+releases after use (Section~\ref{subsec:impl-runtime}).
+
+The two families use equivalent attention formulations (Table~\ref{tab:audit}). The ext model appends the
+new keys and values to those read from the state, expands the key-value heads by stacking and computes one
+batched attention; the prefill model computes each head separately, as in Apple's 2022 recipe
+\citep{apple2022anetransformers}. The reason is not recorded, and the notes' comparisons of the variants
+isolate no single effect (Section~\ref{subsec:obs-attention}). The final modules use \texttt{nn.Linear} on
+$(B,S,C)$ tensors, not the $(B,C,1,S)$ convolutional layout of the July 2025 snapshot; the notes record
+similar ANE times for the two forms of the MLP block.
+% claim: ops-mlp-conv-vs-linear
+Separate prefill and generation graphs were public before us (Section~\ref{subsec:rel-community}), as
+multifunction models with de-duplicated weights \citep{coremltools2024multifunction}. We use separate
+packages, so each chunk's weights are stored twice in the artifact set
+(\path{converter/src/anefactory/converter.py}).
+
+\subsection{A state that the decoders only read}\label{subsec:design-state}
+
+The ext decoder reads \texttt{kvCache} and never writes it. Its new keys and values leave as \texttt{kvs},
+and a writer stores them: \texttt{prefillCache}$_i$ in slots $0..W_j-1$ after a prefill,
+\texttt{extCache}$_i$ in slot $p$ after each token. Per request and chunk the runtime creates one
+\texttt{MLState} \citep{apple2026mlstate} with \texttt{prefillCache}$_i$\texttt{.makeState()} and passes it
+to \texttt{decoderExt}$_i$, \texttt{prefillCache}$_i$ and \texttt{extCache}$_i$ (and, unused, to the
+stateless \texttt{decoderPrefill}$_i$). The writes run in the background and are awaited only when the next
+token reaches the same chunk. This pattern, in which the decoder returns new keys and values and a separate
+model merges them asynchronously before the chunk's next prediction, was published with the cache as model
+input and output in coreml-llm-cli \citep{panaro2024coremlllmcli}; a related mask-blended update is in the
+WhisperKit tools \citep{argmax2024whisperkittools}. Our variant keeps the cache in one \texttt{MLState}
+shared by the ext decoder and both writers.
+
+The notes do not state why reading and writing were split. A 2025 note that attention against keys held
+in state reached the ANE while the stateless form did not (Section~\ref{subsec:obs-ops})
+% claim: ops-decode-attention-with-state
+speaks for holding the cache in a state, not for the split. Later reports that favor read-only cache access
+(Section~\ref{subsec:disc-coreai}) we do not claim to have foreseen.
+
+Any per-token write into Core ML state depends on how the operating system executes a state update at a
+runtime index; the 2026 audit found this broken on macOS~26.5.2 for the \texttt{slice\_update} writer and
+for an in-graph write of a single stateful model alike (Section~\ref{subsec:audit-defects}). Because the
+write lives in its own small model, the release could substitute a writer based on \texttt{where} without
+changing the decoders. That writer's cost, however, is set by $W_{\max}$: for the configuration above it
+reads and writes the whole 459~MB state per token, against 115~KB ($2 \cdot 28 \cdot 8 \cdot 128$ fp16
+values) for a one-slot \texttt{slice\_update} (arithmetic; not measured; Core ML may lower it more
+efficiently, and the decoder's own state read is likewise expressed over the whole state), which may
+negate the buckets at large $W_{\max}$. For the tiny audit model Core ML's compute plan preferred the CPU
+for both writers.
+% source: converter/src/anefactory/cache_models.py (ExtKVCacheModuleWhere); converter/TESTED_VERSIONS.md 4, 5 (in-graph canary, compute plan)
+
+\subsection{Slot 0 as the output slot, the prefill mask, and positions}\label{subsec:design-slot0}
+
+The runtime pads the prompt with zeros to $W$ and swaps slots $0$ and $N-1$ in the token and position
+ids, so the last prompt token sits in slot~0, whose logits are the only ones read. The motive is not
+recorded; the effect is a fixed output index without a data-dependent gather. Because each decoder computes
+its rotary tables \citep{su2024roformer} from per-slot position ids and caches keys after the rotary
+embedding, slot order carries no meaning.
+
+The intended prefill mask is the causal mask permuted by the swap. With $C_{ab} = 0$ for $b \le a$ and
+$-\infty$ otherwise, $\sigma$ the transposition of $0$ and $N-1$, and $P$ its permutation matrix,
+\begin{equation}
+  M' = P\,C\,P^{\top}, \qquad M'_{ab} = C_{\sigma(a)\,\sigma(b)} .
+  \label{eq:mask-perm}
+\end{equation}
+\texttt{maskPrefill} returns $M'$; \texttt{maskPrefill64} prepends a column of $-\infty$ (shape
+$64 \times 65$), because the ext graph always reads one cache slot in front of the new keys. A decode step
+at position $p$ in bucket $W$ sees $W-1$ cache slots followed by the new key, with the mask
+\begin{equation}
+  m_s = \begin{cases}
+    0 & \text{if } s < p \text{ or } s = W-1,\\
+    -\infty & \text{if } p \le s \le W-2 .
+  \end{cases}
+  \label{eq:decode-mask}
+\end{equation}
+Equation~(\ref{eq:decode-mask}) depends only on which slots are unmasked, so decoding does not depend on
+the swapped order left by the prefill. Masks use true $-\infty$, whereas Apple's 2026 rules prescribe
+$-40000$ because the ANE mishandles IEEE $-\infty$ in softmax \citep{apple2026nerules}; a fully masked row
+yields NaN. The 2025 generator did not implement $P\,C\,P^{\top}$ exactly (Section~\ref{subsec:audit-defects}).
+
+The position ids are fp16 inputs, and the rotary angles are formed in the graph from them and from fp16
+inverse frequencies (\path{converter/src/anefactory/ne_models.py}). The angles lose accuracy with position
+(by arithmetic up to about 0.3~rad at position 1000), and above 2048 the ids themselves round (2049 is read
+as 2048), so neighboring tokens share a rotary position, inside the 2500--8000 buckets that were exported
+(Supporting Information S4.4). The 2026 audit exercised positions below 256 only. Apple's 2026 rules avoid
+this by precomputing cosine and sine outside the model \citep{apple2026nerules}.
+
+\subsection{Layer chunks and the head}\label{subsec:design-chunks}
+
+A chunk groups consecutive layers into one model so that each model still loads; our notes record Core
+ML load error $-14$ for Qwen3-4B chunks on the iPhone beyond a depth that depended on the shape set and
+attention variant (Section~\ref{subsec:obs-limits}).
+% claim: limits-error-14-meaning, limits-iphone-layers-per-chunk-4b, limits-boundary-depends-on-variant
+Chunking was public practice before us \citep{panaro2023moreane,panaro2024coremlllmcli,anemll2025v010}.
+Chunk sizes are explicit (\texttt{splitLayerSizes}); the recorded Qwen3-0.6B configurations use one
+28-layer chunk with the integrated head (\path{converter/README.md}). The LM head is three linear maps over
+thirds of the vocabulary ($151{,}936 = 50{,}645 + 50{,}645 + 50{,}646$ for Qwen3), a setting of the head
+split that the ANEMLL converter copied into our first commit already offered in two- and eight-way forms;
+the reason for three is not recorded, and it does not follow from the per-axis limit of 16,384 measured on
+M1 \citep{bryngelson2026aneguide}, which a third of $V$ exceeds.
+
+\subsection{Log-domain RMSNorm}\label{subsec:design-norm}
+
+RMSNorm \citep{zhang2019rmsnorm} computes, for $x \in \mathbb{R}^H$ and weight $w$,
+\begin{equation}
+  y_i = \frac{w_i\, x_i}{\sqrt{\tfrac{1}{H}\sum_{j=1}^{H} x_j^2 + \epsilon}} .
+  \label{eq:rmsnorm}
+\end{equation}
+In fp16 (largest finite value 65,504) a square overflows once $|x_j| > 255.9$, the limit Apple's 2026
+primitives note for plain RMSNorm \citep{apple2026coreaimodels}; a reduction accumulated in fp16 would
+overflow once
+\begin{equation}
+  \sum_{j=1}^{H} x_j^2 = H\,\mathrm{RMS}(x)^2 > 65{,}504
+  \iff \mathrm{RMS}(x) > \sqrt{65{,}504 / H} ,
+  \label{eq:overflow}
+\end{equation}
+about 8.0 for $H = 1024$ (whether Core ML or the ANE accumulates in fp16 is not documented). The final
+design evaluates the norm in the log domain. With $\ell_j = \log \max(|x_j|, 10^{-5})$ and
+$\mathrm{LSE}_j(z_j) = \log \sum_j e^{z_j}$, computed as $m + \log \sum_j e^{z_j - m}$ with $m = \max_j z_j$,
+\begin{equation}
+  y_i = w_i\, \mathrm{sign}(x_i)\,
+        \exp\!\Big(\ell_i - \tfrac{1}{2}\big(\mathrm{LSE}_j(2\ell_j) - \log H\big)\Big) ,
+  \label{eq:rmsnorm-log}
+\end{equation}
+which above the floor equals Equation~(\ref{eq:rmsnorm}) with $\epsilon = 0$ and never forms $x_j^2$; the
+query and key norms use the same form. The motive is not stated in the code, and the overflow argument is
+our reconstruction. The 2026 tests support its elementwise part: the plain formula is wrong at input
+standard deviation 300 and above, while the log form stays finite with an error of 0.15--0.61\,\% of the
+largest output for standard deviations 1 to 10,000, most likely on the CPU (Section~\ref{sec:audit};
+details in Supporting Information S4.2). We found the log form in none of the sources we searched and claim
+only that it is different; it was never compared with other fp16-safe forms (Table~\ref{tab:priorart}).
+Two risks remain. Without $\epsilon$, a vector with all entries below $10^{-5}$ is normalized as if they
+were $\pm 10^{-5}$. And $10^{-5}$ lies below the smallest normal fp16 value ($2^{-14}$); Apple reports that
+on the Neural Engine a clamp with such a floor returns 0 where it clamps \citep{apple2026nerules}, which
+here would make $\log|x_j| = -\infty$ and turn a vector with all entries below the floor (for example an
+all-zero row) into NaN. This was not tested on the ANE.
+% source: converter/TESTED_VERSIONS.md 5 (RMSNorm)
+
+\subsection{Palettization routes}\label{subsec:design-palettization}
+
+Weights are compressed by look-up-table palettization, Core ML's form of k-means weight sharing
+\citep{han2016deepcompression,coremltools2024palettization}. In Route~A the model is converted dense and
+then palettized by data-free k-means \citep{coremltools2024palettizationalgos}, one table per tensor: 6 bits
+in July 2025 and 8 bits in the final (archival) commit of 2026-08-29, which is not a development milestone.
+% prov: PROVENANCE.md 3.2 b99c874 (6-bit); PROVENANCE.md 2 88c9252 (archival commit)
+In Route~B the checkpoint is palettized in PyTorch with sensitive k-means, which coremltools bases on
+SqueezeLLM \citep{coremltools2024palettizationalgos,kim2024squeezellm} (4 bits, one table per 32 output
+rows; group sizes of the head pieces in Supporting Information S4.3), and the loader re-attaches the tables
+so that the conversion emits palettized constants. Which route produced the models tested on device is not
+recorded; Route~B's calibration defects are described in Section~\ref{subsec:audit-defects}.
+% claim: palettization-bits-single-layer-mac, palettization-group-size, palettization-cluster-dim
+
+\subsection{What is inherited and what is ours}\label{subsec:design-summary}
+
+Much of the design was inherited (Table~\ref{tab:priorart}). Separate embedding, chunk and head models, a
+prefill mode, a split head, a state cache and palettization were in view from our first commit, which
+contains a copy of ANEMLL's converter \citep{anemll2025v010}; per-head attention follows Apple's recipe
+\citep{apple2022anetransformers}; separate prefill and generation graphs and the idea of smaller-context
+functions were public in the sequoia branch \citep{panaro2024sequoia}; enumerated cache shapes were tried
+and set aside in 2023 \citep{panaro2023moreane}; a separate model that merges the cache off the critical
+path was public in coreml-llm-cli \citep{panaro2024coremlllmcli}; a flexible cache length of one stateful
+model was public for the GPU \citep{apple2024llamacoreml,cuenca2024mistral}.
+
+Design elements for which we found no public counterpart, to the extent of our search, are enumerated
+context shapes of one stateful model for the ANE (first in a notebook on 2025-07-30 and in the converter on
+2025-07-31; the enumerated context lengths of 2025-06-15 still passed the cache as model inputs), writers
+sharing one \texttt{MLState} with read-only decoders (2025-04-20) and the log-domain RMSNorm (2025-06-06).
+Configuration choices and workarounds of our own are a three-way head split (2025-06-23), the slot-0
+convention (2025-08-01), distinct shape tuples per bucket (2025-08-04) and the 64-token first bucket
+prefilled by the ext model (2025-08-10). We also reached the hop without a copy (2025-07-28), which Apple's
+and Anemone's 2026 engines likewise use. These dates come from the private record
+(Section~\ref{subsec:method-provenance}).
+% prov: PROVENANCE.md 3.2 8ab43c9, f184ad6, e97d621, 3b5bde1, bc9609e, b99c874, 92a3269, 7f19d6e, 79248df, a8129ea
+
+\begin{table}[p]
+\caption{Techniques by first public appearance and by earliest evidence in our private history (sources
+accessed 2026-12-13). Private dates are git author dates of scrubbed commits (PROVENANCE.md 3.2), latest
+possible dates for the idea in our code; they establish independent development, not public priority. A
+draft announcement in the history (2025-06-23) is not known to have been posted.}
+% prov: PROVENANCE.md 3.2 b99c874
+\label{tab:priorart}
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.0}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.15\linewidth}
+  >{\raggedright\arraybackslash\hsize=1.3\hsize}X
+  >{\raggedright\arraybackslash}p{0.21\linewidth}
+  >{\raggedright\arraybackslash\hsize=0.7\hsize}X@{}}
+\toprule
+Technique & First public appearance & Our earliest private evidence & Status in December 2026 \\
+\midrule
+Channels-first layout, per-head attention
+  & 2022-06-06, Apple \citep{apple2022anetransformers,apple2022mlanetransformers}
+  & 2025-03-22 \texttt{dab22e2} (follows Apple)
+  & Still prescribed \citep{apple2026nerules}; our final modules use \texttt{nn.Linear}, $(B,S,C)$ \\
+% prov: PROVENANCE.md 3.2 dab22e2
+\addlinespace[1pt]
+KV cache as Core ML state
+  & API 2024 (WWDC24) \citep{wwdc2024coremldeploy,coremltools2024statefulmodels}; in an LLM pipeline on the ANE, 2025-02-08, ANEMLL \citep{anemll2025v010}; WhisperKit decoder, 2025-07-14 \citep{orhon2025whisperkit} (LLMs on the ANE with the cache as I/O since 2023 \citep{panaro2023moreane})
+  & 2025-03-22 \texttt{dab22e2} (ANEMLL copy, notebooks)
+  & Common; Apple's 2026 rules advise read-only cache I/O \citep{apple2026nerules} \\
+% prov: PROVENANCE.md 3.2 dab22e2
+\addlinespace[1pt]
+Layer chunks
+  & LLM split into chunk models on the ANE, 2023-04-01 (gpt2-xl, lab notes) \citep{panaro2023moreane}; with a KV cache, 2024-05-25, coreml-llm-cli \citep{panaro2024coremlllmcli}; 2025-02-08, ANEMLL \citep{anemll2025v010}
+  & 2025-04-21 \texttt{3bb1f96} (ANEMLL's chunk option in the first commit)
+  & Common; Apple's recipe relies on compiler segmentation \citep{wwdc2026meetcoreai} \\
+% prov: PROVENANCE.md 3.2 3bb1f96, dab22e2
+\addlinespace[1pt]
+Separate prefill and decode graphs
+  & 2024-07-06, sequoia branch \citep{panaro2024sequoia}; 2025-02-08, ANEMLL \citep{anemll2025v010}
+  & 2025-04-18 \texttt{3c5fee7}; packages 2025-04-22 \texttt{aee867f} (ANEMLL's prefill mode in the first commit)
+  & Common (Apple: \texttt{prompt\_opt} / \texttt{extend}) \citep{apple2026coreaimodels} \\
+% prov: PROVENANCE.md 3.2 3c5fee7, aee867f, dab22e2
+\addlinespace[1pt]
+Multiple context buckets
+  & Idea 2024-07-06, not built \citep{panaro2024sequoia}; enumerated cache tried and shelved 2023 \citep{panaro2023moreane}; built 2026-02-14, ANEMLL, experimental \citep{anemll2026variablecontext}; 2026-06-08, Apple \citep{apple2026coreaimodels}
+  & 2025-06-15 \texttt{e97d621} (cache as model input); selection and hop in Swift 2025-06-19 \texttt{d25732f}, \texttt{3785680}
+  & Apple's official form: a ladder of static functions \citep{apple2026coreaimodels,apple2026nerules} \\
+% prov: PROVENANCE.md 3.2 e97d621, d25732f, 3785680
+\addlinespace[1pt]
+Enumerated context shapes of one stateful model
+  & Flexible (\texttt{RangeDim}) cache length of one stateful model, GPU, 2024-07-22 / 2024-11-01 \citep{cuenca2024mistral,apple2024llamacoreml}; enumerated, for the ANE: none found; open probe in Forge, 2026-09-29 \citep{anemllforge2026enumshapeprobe}; crash report 2026-07-27 \citep{nagayu2026stateapis}
+  & Enumerated context lengths with the cache as enumerated inputs 2025-06-15 \texttt{e97d621} (the form tried in 2023 \citep{panaro2023moreane}); with a decoder reading Core ML state 2025-07-30 \texttt{8ab43c9} (notebook), 2025-07-31 \texttt{f184ad6} (converter)
+  & Enumerated form for the ANE: no public implementation found \\
+% prov: PROVENANCE.md 3.2 e97d621, 8ab43c9, f184ad6
+\addlinespace[1pt]
+One max-size cache shared across buckets (hop without copy)
+  & Apple's static engine, by 2026-09-30 \citep{apple2026coreaimodels}; Anemone, 2026-10-23 \citep{vakharwala2026anemone}
+  & 2025-07-28 \texttt{a8129ea} (the hop of 2025-06-19 copied the cache)
+  & Also in Apple's and Anemone's 2026 engines \\
+% prov: PROVENANCE.md 3.2 a8129ea, 3785680
+\addlinespace[1pt]
+Decoder only reads the cache; separate writer
+  & Cache as I/O with update mask, 2024-01-29, WhisperKit tools \citep{argmax2024whisperkittools}; separate asynchronous cache-merge model, cache as I/O, 2024-05-25 \citep{panaro2024coremlllmcli}; read-only cache I/O with host-side writes, Apple's rules and Forge, 2026 \citep{apple2026nerules,anemllforge2026coreaiportnotes}
+  & Report 2025-04-18 \texttt{86d0182}; writers sharing one state 2025-04-20 \texttt{3b5bde1}; Swift 2025-05-01 \texttt{abcce06}
+  & Writers sharing one \texttt{MLState}: no public implementation found; a Core AI attempt in Forge failed to compile (2026) \citep{anemllforge2026coreaiportnotes} \\
+% prov: PROVENANCE.md 3.2 86d0182, 3b5bde1, abcce06
+\addlinespace[1pt]
+fp16-safe RMSNorm
+  & L2-norm form 2024-07-06 \citep{panaro2024sequoia}; layer normalization on $[x,-x]$ 2025-07-07, ANEMLL \citep{anemll2025v034}; max-abs prescale in the coremltools PyTorch frontend from 9.0, 2025-11-10 \citep{coremltools2025v90} (credited there to an ANEMLL post of 2025-07-08); later in Forge \citep{anemllforge2026coreaibuild} and Apple (by 2026-11-04) \citep{apple2026coreaimodels}
+  & Log-domain form 2025-06-06 \texttt{bc9609e}
+  & Log-domain form found nowhere else; never compared with other forms \\
+% prov: PROVENANCE.md 3.2 bc9609e
+\addlinespace[1pt]
+LM-head split
+  & Splitting below 16,384, 2023-09-17 \citep{panaro2023moreane}; vocabulary below 16,384, 2023-11-16 \citep{panaro2023insideapple}; eight-way 2025-02-08 \citep{anemll2025v010}; 16-way 2025-06-04 \citep{anemll2025head16}, ANEMLL
+  & Three-way 2025-06-23 \texttt{b99c874} (the ANEMLL copy already splits two or eight ways)
+  & Varies: in-model argmax \citep{anemll2026releasenotes035}, other splits \citep{anemllforge2026coreaibuild,majima2026coremlllm} \\
+% prov: PROVENANCE.md 3.2 b99c874, dab22e2
+\addlinespace[1pt]
+Grouped-channel look-up-table palettization
+  & API iOS 18 (2024) \citep{coremltools2024palettization}; 2025-02-08, ANEMLL \citep{anemll2025v010}
+  & 4-bit per tensor 2025-03-22 \texttt{dab22e2}; sensitive k-means 2025-07-12 \texttt{942a4cc}; grouped in converter 2025-08-22 \texttt{bb421cb}
+  & Standard; Apple's iOS recipe uses palettization \citep{apple2026nerules,apple2026coreaimodels} \\
+% prov: PROVENANCE.md 3.2 dab22e2, 942a4cc, bb421cb
+\bottomrule
+\end{tabularx}
+\end{table}

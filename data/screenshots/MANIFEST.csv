@@ -1,0 +1,10 @@
+file,original_name,bytes,width_px,height_px,sha256,exif_datetime,ttft_s_shown,tokens_per_s_shown,edits
+mac-0.6B-VS.png,Speed UI/mac 0.6B VS.png,109918,576,1068,b87b54eb45087e711f2e08e0c6e6feff7d688608c2ad69058c6a05e00cea3f17,,0.05,127.2,"none (byte-identical copy, renamed)"
+mac-0.6B-MLX.png,Speed UI/mac 0.6B MLX.png,115657,1014,616,c79bfebe8ba31c76a37500322f35c994c2ff0617bd3fc6e2f46a12c673ebf041,,0.06,55.0,"none (byte-identical copy, renamed)"
+mac-4B-VS.png,Speed UI/mac 4B VS.png,97109,570,1064,89ad4ec8b24ccc372465a0940ac24ecdca2b9bd9f5391fabb51d35274f44151d,,0.09,26.5,"none (byte-identical copy, renamed)"
+mac-4B-MLX.png,Speed UI/mac 4B MLX.png,97171,1012,606,265853cc3b6364188141b12117730ffbda1fb1ddd1d0ac8bc61e9ab38d7784ff,,0.22,36.0,"none (byte-identical copy, renamed)"
+iPhone14-0.6B-MLX.png,Speed UI/iPhone14 0.6B MLX.PNG,364767,1290,2796,af6585fee3d90fb964c833bd6dfc681791d87f1cb41a5c94186bfb11e4942944,2025-10-28 14:49:42,0.10,63.5,"none (byte-identical copy, renamed)"
+iPhone14-4B-MLX.png,Speed UI/iPhone14 4B MLX.PNG,197503,1290,2796,a724afe724b2e01304d138f862ab5e6532f0e9e59442d9c3ef95cc28cf9b7bc4,2025-10-28 14:33:20,0.53,18.7,"none (byte-identical copy, renamed)"
+iPhone16-0.6B-MLX.png,Speed UI/iPhone16 0.6B MLX.PNG,326865,1320,2868,fd5163ee539e3dcc84a3989a9a26572abf8b56dce50e3eece59cee1207966073,2025-10-28 15:15:48,0.06,130.2,"none (byte-identical copy, renamed)"
+iPhone16-4B-MLX.png,Speed UI/iPhone16 4B MLX.PNG,214697,1320,2868,839b477d921e62a808abbbcc00c3827399ec3e1f96ac46bfdd37f3ca271e385a,2025-10-28 15:31:22,0.41,19.3,"none (byte-identical copy, renamed)"
+instruments-trace-M3.png,mac.png,1227795,3988,1622,c8333cab2ad163a260bfdb8b81b6c446b1982192cd076dd5e31fc42b79b62231,,,,"none (byte-identical copy, renamed)"

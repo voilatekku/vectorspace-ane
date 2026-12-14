@@ -1,0 +1,45 @@
+# Local-only working material: never commit
+/_internal/
+/_history/
+/research_notes/
+/reports/
+
+# OS / editors
+.DS_Store
+xcuserdata/
+*.xcuserstate
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Swift / Xcode
+.build/
+.swiftpm/
+DerivedData/
+
+# Models and weights (none are distributed with this repository)
+*.mlpackage
+*.mlmodelc
+*.safetensors
+*.gguf
+
+# Paper build products (sources: paper/*.tex, paper/references.bib, figures)
+/paper/build/
+/paper/*.aux
+/paper/*.log
+/paper/*.bbl
+/paper/*.blg
+/paper/*.out
+/paper/*.toc
+/paper/*.fls
+/paper/*.fdb_latexmk
+/paper/*.synctex.gz
+
+# Local build directory of the Makefile (see Makefile, BUILD_DIR)
+/.make-build/

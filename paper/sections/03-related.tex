@@ -1,0 +1,159 @@
+\section{Related work and dated prior art}\label{sec:related}
+
+This section states what was public, and when, for each technique of the 2025 design (sources accessed
+2026-12-13); Figure~\ref{fig:timeline} summarizes it, and Table~\ref{tab:priorart}
+(Section~\ref{subsec:design-summary}) sets each technique against the dates of our private history. ``First public appearance'' is the earliest public record we
+found: a publication date, or the author date of the earliest public commit, release or document, in the
+committer's local time zone; a repository may have become visible a few days after it. A private date is the git author date of a scrubbed commit, the latest possible date for the
+idea in our code, not the date it worked (Section~\ref{subsec:method-provenance}).
+
+\subsection{Apple's published conventions, 2022--2024}\label{subsec:rel-apple}
+
+Apple's article of 2022-06-06 and its reference code set out conventions for transformers on the ANE: a
+channels-first $(B, C, 1, S)$ format, $1 \times 1$ convolutions in place of linear layers, attention split
+into single-head computations, and einsum contractions that minimize memory copies
+\citep{apple2022anetransformers,apple2022mlanetransformers}. The case study was an encoder at a fixed
+sequence length of 128, with no flexible shapes, no autoregressive decoding and no KV cache
+\citep{apple2022anetransformers}; the recipe was reused for Stable Diffusion in late 2022, with the UNet
+split into chunks for on-device deployment \citep{apple2022mlstablediffusion,orhon2022stablediffusion}. In
+2024 Core ML added state, multifunction models and per-grouped-channel palettization
+\citep{wwdc2024coremldeploy,wwdc2024applesilicon}. Apple's own LLM example of that year (2024-11-01) targeted
+the GPU of a Mac, with \texttt{RangeDim} query and attended-cache lengths (the mask's key axis) and the
+cache in Core ML state, read up to the mask's length \citep{apple2024llamacoreml}; a Hugging Face conversion
+of Mistral~7B (2024-07-22) used the same features and left the adaptations needed for the Neural Engine for
+later \citep{cuenca2024mistral}. In the sources we
+found, Apple published no recipe for decoder-only LLM inference on the ANE before 2026.
+
+\subsection{Community LLM-on-ANE work before 2025}\label{subsec:rel-community}
+
+The earliest public LLM-on-ANE work we found is a set of experiments begun on 2023-03-23 in the
+more-ane-transformers repository \citep{panaro2023moreane}. Its notes record gpt2-xl split into two chunk
+models that both ran on the Neural Engine on 2023-04-01, and key-value caching from April 2023 \citep{panaro2023moreane}. On 2023-09-08/09 the notes record that an enumerated KV-cache shape
+worked on the CPU but not on the ANE; on 2023-10-26, that a query-key product with enumerated shapes did
+run there, and that enumerated shapes were nevertheless set aside for a fixed full-size cache
+\citep{panaro2023moreane}.
+
+The coreml-llm-cli repository (initial commit 2024-05-25) ran Llama~2~7B \citep{touvron2023llama2} on the
+ANE through Core ML in layer chunks, with 64 tokens per call and a 512-token context. Each chunk returns
+its new keys and values, and a separate Core ML model merges them into the cache, passed as model input and
+output, asynchronously before that chunk's next prediction
+\citep{panaro2024coremlllmcli,panaro2024kvcache}. Its sequoia branch (2024-07-06) shipped a prefill function
+and a single-token generation function over shared weights at one 512-token context, proposed (as an
+untested idea that ``might not help'') generation functions with smaller contexts, and replaced an RMSNorm
+that overflowed fp16 with a form built on an L2-norm operation \citep{panaro2024sequoia}. For speech, the WhisperKit conversion tools (initial commit 2024-01-29) passed a fixed-size cache as
+model input and output with a position update mask \citep{argmax2024whisperkittools}; by 2025 the WhisperKit
+system kept its text-decoder cache in Core ML state instead, and reported a 45\,\% lower decoder latency
+on an M3 Max ANE than with the cache passed as input \citep{orhon2025whisperkit}.
+
+\subsection{ANEMLL, and what we took from it}\label{subsec:rel-anemll}
+
+ANEMLL's first public commit (2025-02-08) already held most of a Core ML LLM pipeline for the ANE:
+embeddings, decoder layer chunks and an LM head as separate models; per chunk, \texttt{infer} and
+\texttt{prefill} functions in one multifunction model sharing weights; a KV cache in Core ML state, updated
+inside the chunk graphs; an eight-way head split; and per-grouped-channel k-means palettization
+\citep{anemll2025v010,anemll2025repo}. Enumerated shapes appeared only on the embeddings input (query
+lengths 1 and the batch length), and the context was fixed at conversion \citep{anemll2025v010}. A Swift
+runtime with \texttt{MLState} followed on 2025-04-11/12 \citep{anemll2025v030swift}, a 16-way head on
+2025-06-04 \citep{anemll2025head16}, and an exact RMSNorm by layer normalization over $[x, -x]$ on
+2025-07-07 \citep{anemll2025v034}. On 2026-02-14 ANEMLL~0.3.5 added an experimental selectable context: one
+fixed-shape function pair per context size from 512 to 4096, with valid cache entries copied on the host
+from the smaller state into the larger one at each transition
+\citep{anemll2026variablecontext,anemll2026releasenotes035,anemll2026statetransitionexp,anemll2026hfvibethinker}.
+
+Our private history began from this code. Its first conversion commit (2025-03-22) contains a copy of
+ANEMLL's Llama converter (MIT license) and of the Hugging Face Llama modeling file, and a command file
+there runs ANEMLL's conversion script; the copied file keeps the cache as model state and has a prefill
+mode and a two- or eight-way head split, and the command file uses the layer-chunk option.
+% prov: PROVENANCE.md 3.2 dab22e2
+Section~\ref{subsec:design-summary} separates what we inherited from what was ours. The final Qwen3 modules
+use \texttt{nn.Linear} layers in a $(B, S, C)$ layout rather than the $1 \times 1$ convolutions that
+ANEMLL's guidelines require \citep{anemll2025agentrules}.
+
+\subsection{2026: Apple's recipe and the systems that followed}\label{subsec:rel-2026}
+
+ExecuTorch's static Llama export for Core ML (merged 2025-02-22) uses one fixed shape with a sliding
+cache \citep{executorch2025staticllama} and gained prefill and decode methods sharing weights, at one
+context length, in January 2026 \citep{executorch2026multifunction}. The CoreML-LLM repository (created
+2026-04-08) reports results at 2048 tokens and documents an 8K build, uses one context per converted model
+with prefill-length functions of 64 to 512 tokens in one multifunction package, and lists enumerated
+context shapes only as a proposal \citep{majima2026coremlllm}.
+
+Apple's coreai-models repository (initial commit 2026-06-08) made the bucketed structure official for
+iOS: a ladder of static functions, with cache lengths from 256 doubling to the maximum context and query
+lengths of 8, 16 and 64, exposed as \texttt{extend} and \texttt{prompt\_opt} entry points compiled from one
+dynamic export \citep{apple2026coreaimodels}. By 2026-09-30 its static engine binds all buckets of a cache
+allocated at the maximum context to one buffer, so it moves between rungs without a copy
+\citep{apple2026coreaimodels}. Apple's 2026 rules recommend read-only functional input and output for the
+cache on the Neural Engine, with the new keys and values returned and written outside the graph, and warn
+against ``stateful transforms'' for token generation because their state resets between calls, prescribing
+read-only cache I/O on the Neural Engine and a stateful export wrapper on the GPU \citep{apple2026nerules}. The recipe targets Core AI
+\citep{apple2026coreai,wwdc2026meetcoreai}. A single, unconfirmed field report of 2026-07-27 found that \texttt{RangeDim} or
+\texttt{ct.EnumeratedShapes} inputs combined with Core ML state crashed on the first stateful prediction
+(coremltools 9.0, macOS 26.5), while fully static shapes worked \citep{nagayu2026stateapis}.
+
+ANEMLL Forge, public from 2026-09-29, targets Core AI on M6-generation Macs with fixed-shape entry points
+per context and a cache grown by copying \citep{anemllforge2026repo,anemllforge2026specdecoding}; it left
+Core ML because multifunction models wired one weight copy per loaded function, and under Core AI kept a
+read-only cache input with host-side writes after in-graph writes lost ANE placement and a shared-state
+writer program failed to compile (all self-reported)
+\citep{anemllforge2026coreaiportnotes,anemllforge2026multifunctionmemory}. It also posed, without a recorded
+outcome, whether one Core ML function with enumerated shapes could serve several cache lengths
+\citep{anemllforge2026enumshapeprobe}, and reports contexts up to 192K tokens (self-reported)
+\citep{anemllforge2026releasenotes021}. Anemone (created 2026-10-23) applies Apple's static
+ladder in layer chunks, with one KV cache shared by the functions of a chunk \citep{vakharwala2026anemone},
+and LiteRT-LM documents an ANE file, built through Core AI, with five internal context buckets from 4K to
+32K tokens \citep{google2026litertlmnpu}. Outside LLMs, fixed-duration Core ML variants of a speech
+synthesis model were published for the ANE in autumn 2025 \citep{fluidinference2025mobius}.
+
+In sum, to the extent of our search, no public project before 2026-02-14 shipped multiple context
+buckets with separate prefill and decode models for an LLM on the ANE; the first was ANEMLL's experimental
+variant of that date. Every public bucket implementation for the ANE whose mechanism we could read uses
+separate fixed-shape functions. A flexible attended-cache length of one stateful model was public from 2024
+in \texttt{RangeDim} form for the GPU \citep{apple2024llamacoreml,cuenca2024mistral}; we found no public
+design that enumerates this dimension to form buckets for the ANE, as the 2025 design does.
+
+\subsection{Formal ANE and NPU literature}\label{subsec:rel-literature}
+
+Apart from WhisperKit \citep{orhon2025whisperkit}, the formal ANE literature we found dates from 2026 and
+mostly reaches the hardware below Core ML. The ANE monograph characterizes M1 and M5 silicon through a private path
+\citep{bryngelson2026aneguide}; a companion package dispatches programs without Core ML
+\citep{bryngelson2026aneforge}, and a roofline study uses it on a synthetic decoder
+\citep{bryngelson2026roofline}. Orion \citep{kumaresan2026orion} also uses private APIs. The one Core ML-path characterization study we
+found uses a single-token input on an M1 and explicitly excludes long contexts, stateful generation and cold
+starts \citep{shahir2026weightencoding}; the NPUMoE system paper also runs through Core ML, with ANEMLL
+conversions for prefill, and notes that many enumerated shapes can trigger CPU fallback
+\citep{benazir2026npumoe}.
+
+Mobile NPUs impose the same static shapes. llm.npu splits prompts into fixed-size chunks that reuse
+prebuilt subgraphs \citep{xu2025llmnpu}; HeteroInfer pads inputs to preloaded standard-size graphs or sends
+the remainder to the GPU \citep{chen2025heteroinfer}; static-graph decoding on Snapdragon phones preallocates
+a large context window \citep{cai2026npuready}; and speech decoding on Qualcomm NPUs has been given input
+buckets and fixed-step chunk graphs \citep{lee2026npusper}. On statically compiled datacenter accelerators
+(AWS Inferentia2, Google TPU) serving stacks compile a set of length buckets and pad each input to the
+nearest one \citep{park2026lens}; AWS Neuron's 2024 releases already listed auto-bucketing (2024-04-01) and
+bucketing in its vLLM integration (2024-09-16) \citep{awsneuron2024rn}. Our claims concern the ANE through
+Core ML only. Bucket choice has been studied only for datacenter NPUs: latency prediction across length
+buckets \citep{park2026lens} and selection of batch-size buckets \citep{jang2026toolwaiting}
+(Section~\ref{subsec:disc-buckets}).
+
+Apart from WhisperKit's measurement of a state-held KV cache on the ANE \citep{orhon2025whisperkit} and
+Apple's GPU measurements \citep{apple2024llamacoreml}, no Core ML-path study we found measures long contexts
+or Core ML state, none measures iPhone load failures, and none measures how compile time or loadable
+instances scale with the number of enumerated shapes; no formal
+study measures decoder-only LLM inference on an iPhone's ANE, and the one formal iPhone ANE measurement we
+found concerns a speech code decoder \citep{durmus2026rvqspec}.
+
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/timeline.pdf}
+\caption{Dated public prior art (upper lane, blue; dates from the sources in Table~\ref{tab:priorart}; the
+more-ane-transformers enumerated-cache trials of 2023-09-08/09 are plotted at their commit date, 2023-09-16)
+and our private git milestones (lower lane, orange; author dates of scrubbed commits, PROVENANCE.md),
+enlarged and numbered in panel~(b) up to 2025-07-04. Later private milestones, among them the first decoder
+reading a Core ML state with enumerated context shapes (2025-07-30), are dated in
+Section~\ref{subsec:design-summary} and PROVENANCE.md; precedents of private items not shown in the public
+lane (for example WhisperKit's cache I/O and coremltools' RMSNorm prescale) are in Table~\ref{tab:priorart}.
+The private lane is private git history: it records independent development, not public disclosure.}
+\label{fig:timeline}
+\end{figure}

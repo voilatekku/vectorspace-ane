@@ -1,0 +1,6 @@
+torch
+transformers
+coremltools
+scikit-learn
+datasets==4.0.0
+accelerate

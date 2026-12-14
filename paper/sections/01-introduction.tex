@@ -1,0 +1,92 @@
+\section{Introduction}\label{sec:intro}
+
+On Apple hardware, on-device inference of large language models (LLMs) runs mostly on the GPU and
+CPU, through frameworks such as MLX~\citep{hannun2023mlx} and llama.cpp~\citep{ggml2023llamacpp}.
+Apple's iPhones and Macs also contain the Apple Neural Engine (ANE), a dedicated accelerator
+\citep{apple2022anetransformers} that third-party applications reach through Core ML and, from the 2026
+operating-system releases (iOS~27, macOS~27; ``OS~27'' below), also through Core AI~\citep{apple2026coreai}.
+The ANE executes graphs with static shapes and half-precision activations, specialized on the device for
+the shapes declared \citep{coremltools2024flexibleinputs,bryngelson2026aneguide,apple2026nerules}; Core ML
+recommends a finite set of enumerated shapes when performance matters~\citep{coremltools2024flexibleinputs}.
+
+Autoregressive decoding fits these constraints poorly: the context grows by one token per step, while a
+model compiled for one fixed window attends over the whole window on every token. In early 2025 the most
+complete public ANE pipeline we found, ANEMLL, ran layer chunks with prefill and single-token functions and
+a key-value (KV) cache in Core ML state, at one context length fixed at conversion~\citep{anemll2025v010};
+Apple's first ANE recipe for LLMs that we found dates from 2026-06-08~\citep{apple2026coreaimodels}.
+
+In 2025 we built, through public Core ML APIs on iOS~18 and macOS~15, a pipeline that targets the ANE
+(compute units \texttt{.cpuAndNeuralEngine}) for decoder-only models of the Qwen3
+family~\citep{yang2025qwen3} with several context lengths (``buckets'') in one model. A runtime selects the
+smallest sufficient bucket and moves to a larger one during generation without copying the cache. Prefill
+models handle prompts of 64 tokens or more; single-token decode (``ext'') models handle generation and
+shorter prompts; the decoders only read the KV cache held in Core ML state, and small cache-writer models
+write it. The work began from a copy of ANEMLL's public converter.
+% prov: PROVENANCE.md 3.2 dab22e2
+No placement record exists for the final 2025 pipeline. The only placement evidence is Core ML's compute
+plan, a plan rather than an execution trace, which prefers the ANE for all but one operation in the April
+2025 reports of an early architecture and for every decoder operation of the 2026 audit's tiny model
+(Sections~\ref{subsec:obs-xcode} and~\ref{sec:audit}).
+% claim: xcode-all-ops-prefer-ane
+
+The work was not published at the time. In 2026 Apple published a recipe for the ANE with the same
+overall structure (static context buckets, separate prefill and decode entry points, a fixed-size cache),
+implemented as a ladder of static functions under Core AI
+\citep{apple2026coreaimodels,apple2026nerules}; ANEMLL~\citep{anemll2026variablecontext} and systems built on
+Core AI~\citep{anemllforge2026repo,vakharwala2026anemone} followed. That structure is common to static-shape
+NPU stacks (Section~\ref{subsec:disc-npus}), and length buckets were part of serving on statically compiled
+datacenter accelerators by 2024 \citep{awsneuron2024rn,park2026lens}. The part specific to our design,
+enumerated (rather than range) context shapes of one stateful Core ML model, aimed at the ANE, with
+external writers, is the part Apple's recipe does not use, and the part the 2026 audit found to depend on
+operating-system behavior (Section~\ref{sec:audit}). The earliest public multi-context implementation for
+an LLM on the ANE that we found dates from February 2026 (Section~\ref{subsec:rel-2026}).
+
+This paper makes the following contributions.
+\begin{itemize}
+  \item \textbf{C1 (design).} A design, reached privately between April and August 2025 (dated in
+  Table~\ref{tab:priorart}) with public Core ML APIs (iOS~18 / macOS~15, coremltools~8.x), that serves
+  several context buckets from one stateful Core ML model per layer chunk through
+  \texttt{ct.EnumeratedShapes}; uses separate prefill and single-token (``ext'') decoder models per chunk,
+  the ext model also prefilling prompts shorter than 64 tokens; keeps the KV cache in an \texttt{MLState}
+  that the ext decoder only reads and two small writer models update; and moves to a larger bucket without
+  copying the cache. Section~\ref{subsec:design-summary} separates what we inherited from what was ours;
+  Section~\ref{subsec:audit-defects} reports where the 2025 code deviated from the design. Our claim
+  concerns the ANE through Core ML only.
+  \item \textbf{C2 (dated provenance method).} A procedure for turning private development history into a
+  checkable record: deterministic scrubbing of five repositories with every date and parent link
+  preserved, a script-checked milestone table, file digests, and an explicit statement of what such a
+  record can and cannot establish. The scrubbed histories are not yet deposited
+  (Section~\ref{subsec:method-provenance}), so for now the method, not the record, is what a reader can check.
+  \item \textbf{C3 (graded as-recorded observations).} The 2025 measurements published as recorded, in a
+  ledger of 71 claims graded by recording strength, by unit and device certainty, and by quotability,
+  including which records conflict and which measurements do not exist, with four Core ML-path
+  observations that, to our knowledge, are not in print (Section~\ref{subsec:obs-notinprint}).
+  % source: data/claims.json (71 claims)
+  \item \textbf{C4 (2026 functional audit).} A correctness-only audit (no timing) of the released converter
+  on current macOS against a float32 Hugging Face reference, the defects it found in the 2025 code and
+  toolchain, and what each defect implies for the 2025 numbers.
+  \item \textbf{C5 (release and lessons).} An open release of the converter, runtime, quantization scripts,
+  tester app and evidence ledger for iOS~18--26 and macOS~15--26, where Core AI is not
+  available~\citep{apple2026coreai}; a design comparison with Apple's 2026 Core AI recipe; and lessons for
+  practitioners. The release was checked functionally only on macOS~26.5.2 with a tiny random-weight model
+  through a Python port of the runtime protocol; its Swift runtime has not been run with converted models
+  on any device (Section~\ref{subsec:audit-limits}).
+\end{itemize}
+
+Several claims are deliberately not made. The paper claims no public priority for the design or any of its
+techniques: git dates are set by our own computers, and the record establishes independent development
+only (Section~\ref{subsec:method-provenance}). It makes no statement about energy, because no energy,
+power or thermal measurement exists in the records,
+% claim: absent-energy
+and reports no end-to-end speed of our runtime on an iPhone, because none was recorded.
+% claim: absent-iphone-ane-end-to-end
+We made no new performance measurement for this paper; the 2025 measurements were working notes, which we
+grade and trace instead of re-measuring them (Section~\ref{subsec:obs-reading}). The paper does not present
+the 2025 runtime as competitive in 2026, nor the 2025 Core ML accuracy figures as correct, as they were
+probably produced with a defective attention mask (Section~\ref{subsec:audit-defects}).
+% source: converter/TESTED_VERSIONS.md 3 (original mask vs reference)
+
+Sections~\ref{sec:background}--\ref{sec:discussion} cover background, prior art, design, release,
+evidence, the 2025 observations, the 2026 audit and a discussion with lessons and threats to validity.
+Supporting Information (a separate document, S1--S5) holds the metric definitions, reading-by-reading
+detail, the technique-by-technique Core AI table, design details and the comparison with other NPUs.

@@ -1,0 +1,24 @@
+{
+ "distinct_identities_found": 3,
+ "replacements": {
+  "tokens": 0,
+  "report_fields": 0,
+  "literals": 0,
+  "paths": 915,
+  "created_by": 183,
+  "dev_team": 0,
+  "asset_uuids": 0,
+  "voice_lines": 0,
+  "names": 11,
+  "blobs_changed": 281,
+  "messages_changed": 1
+ },
+ "deleted_paths": [
+  "Sources/VectorSpace/Models/meta-llama/Llama-3.2-1B-Instruct/.cache/huggingface/download/config.json.metadata",
+  "Sources/VectorSpace/Models/meta-llama/Llama-3.2-1B-Instruct/.cache/huggingface/download/tokenizer.json.metadata",
+  "Sources/VectorSpace/Models/meta-llama/Llama-3.2-1B-Instruct/.cache/huggingface/download/tokenizer_config.json.metadata",
+  "Sources/VectorSpace/Models/meta-llama/Llama-3.2-1B-Instruct/Llama-3.2-1B-Instruct-config.json",
+  "Sources/VectorSpace/Models/meta-llama/Llama-3.2-1B-Instruct/Llama-3.2-1B-Instruct-tokenizer.json",
+  "Sources/VectorSpace/Models/meta-llama/Llama-3.2-1B-Instruct/Llama-3.2-1B-Instruct-tokenizer_config.json"
+ ]
+}

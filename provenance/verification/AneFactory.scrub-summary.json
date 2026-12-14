@@ -1,0 +1,21 @@
+{
+ "distinct_identities_found": 3,
+ "replacements": {
+  "tokens": 40,
+  "report_fields": 48,
+  "literals": 6,
+  "paths": 341410,
+  "created_by": 0,
+  "dev_team": 0,
+  "asset_uuids": 14,
+  "voice_lines": 3,
+  "names": 3,
+  "blobs_changed": 554,
+  "messages_changed": 0
+ },
+ "deleted_paths": [
+  "<personal voice profile>.json",
+  "oute/output.wav",
+  "xxx.mobileconfig"
+ ]
+}

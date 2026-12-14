@@ -1,0 +1,116 @@
+# Functional checks only. Nothing here measures speed, memory or energy, downloads
+# model weights, or needs the Neural Engine: the converter's slow tests (which convert
+# and run Core ML models) and the model-dependent Swift suites are not run in CI.
+# The same steps are available locally through the Makefile (`make test`).
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONDONTWRITEBYTECODE: "1"
+
+jobs:
+  swift:
+    name: Swift runtime (build + test)
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: |
+          sw_vers
+          swift --version
+      - name: swift build
+        run: swift build
+      - name: swift test
+        run: swift test
+
+  converter:
+    name: Converter (fast tests)
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: converter/requirements.txt
+      - name: Install pinned requirements
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install --upgrade pip
+          .venv/bin/python -m pip install -r converter/requirements.txt
+      - name: pytest -m "not slow"
+        working-directory: converter
+        env:
+          PYTHONPATH: ${{ github.workspace }}/converter/src
+        run: ../.venv/bin/python -m pytest -p no:cacheprovider -m "not slow" -q
+
+  quantization:
+    name: Quantization (offline tests)
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: quantization/requirements.txt
+      - name: Install the pinned lock file and apply the two library patches
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install --upgrade pip
+          .venv/bin/python -m pip install -r quantization/requirements.txt pytest
+          .venv/bin/python quantization/scripts/apply_patches.py apply
+          .venv/bin/python quantization/scripts/apply_patches.py status
+      - name: pytest -m "not slow" (no network)
+        working-directory: quantization
+        env:
+          HF_HUB_OFFLINE: "1"
+          TRANSFORMERS_OFFLINE: "1"
+          HF_DATASETS_OFFLINE: "1"
+        run: ../.venv/bin/python -m pytest -p no:cacheprovider tests -m "not slow" -q
+
+  ledger:
+    name: Evidence ledger
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: validate_ledger.py (standard library only)
+        run: python data/scripts/validate_ledger.py
+
+  hygiene:
+    name: Secrets scan and citation metadata
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: gitleaks over the tracked files (default rules + .gitleaks.toml allowlist)
+        run: |
+          brew install gitleaks
+          gitleaks version
+          make secrets-scan BUILD_DIR="$RUNNER_TEMP/build"
+      - name: CITATION.cff
+        run: |
+          python -m pip install cffconvert==2.0.0
+          cffconvert --validate -i CITATION.cff

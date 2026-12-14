@@ -1,0 +1,124 @@
+vectorspace-ane
+Copyright 2025-2026 VoilaTech K.K.
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+It contains files that are copied from, or derived from, third-party projects.
+Those files stay under their original licences. Each keeps its upstream licence
+header or carries a notice that names its origin. The complete per-directory
+lists, with the upstream file, version and nature of each modification, are:
+
+  converter/THIRD_PARTY.md
+  runtime/THIRD_PARTY.md
+  quantization/THIRD_PARTY.md
+  data/THIRD_PARTY.md          (no third-party code)
+  tools/model-tester/README.md (states that it contains no third-party code)
+
+Summary of third-party material
+-------------------------------
+
+coremltools (Apple Inc.) - BSD-3-Clause
+  converter/src/anefactory/vendor/kmeans_weighted_fast_path.py
+  converter/src/anefactory/coreml_patches.py (function _add_enumeration_keep_duplicates)
+  quantization/vendor/coremltools/k_means.py and the patch against it in quantization/patches/
+  Licence text: converter/src/anefactory/vendor/LICENSE-coremltools.txt and
+  quantization/vendor/coremltools/LICENSE.txt
+
+Hugging Face transformers (The HuggingFace Inc. team and the authors named in
+each file header) - Apache-2.0
+  converter/src/anefactory/vendor/qwen3_split_head.py
+  converter/experiments/llama3_old_path/llama3ne/modeling_llama.py and originals.py
+  converter/experiments/notebooks/speculative_sampling_module.ipynb (adapted function)
+  quantization/vendor/transformers/modeling_qwen3.py, modeling_qwen3_ext.py and the
+  patches against them in quantization/patches/
+  runtime/Sources/VectorSpace/Experimental/Speculative.swift (port to Swift)
+  Licence text: quantization/vendor/transformers/LICENSE (identical in its licence
+  terms to LICENSE in this directory)
+
+OuteTTS (https://github.com/edwko/OuteTTS) - Apache-2.0
+  runtime/Sources/VectorSpace/Experimental/OuteTts/PromptProcessor.swift (port)
+  runtime/Sources/VectorSpace/Experimental/OuteTts/SpecialTokens.swift (port)
+  runtime/Tests/python/prompt_processor.py (reduced copy)
+  The upstream repository's LICENSE file is the Apache License 2.0 text
+  reproduced in LICENSE; the upstream repository has no NOTICE file.
+
+Descript Audio Codec (https://github.com/descriptinc/descript-audio-codec) - MIT
+  converter/experiments/dac_decoder/DacDecoderNE.py (re-implementation of the
+  decoder, with a loader that copies weights from an upstream Decoder)
+  The MIT licence text is reproduced below.
+
+ANEMLL (https://github.com/Anemll/Anemll) - MIT
+  No ANEMLL source file is part of this repository's tree. A command line that
+  runs ANEMLL's conversion script is kept in
+  converter/experiments/llama3_old_path/llama3ne/commands.txt.
+  The scrubbed development history of AneFactory (branch old-main), which is
+  distributed separately as a git bundle (see provenance/README.md), contains a
+  copy of ANEMLL's Llama converter as llama3ne/anemll.py with its upstream
+  header ("Copyright (c) 2025, Anemll  All rights reserved. Use of this source
+  code is governed by a MIT license ..."). The upstream repository states the
+  MIT licence in its README and pyproject.toml but contains no licence file
+  (checked 2026-12-14), so the standard MIT licence text is reproduced below
+  with the copyright line of ANEMLL's file header.
+
+Other material in the separately distributed development histories (see
+provenance/README.md): Hugging Face transformers files (Apache-2.0), a copy of
+coremltools k_means.py (BSD-3-Clause), and a speaker profile equal to the
+OuteTTS library's default speaker (licence of that asset not checked).
+
+Dependencies that are not vendored (coremltools, PyTorch, transformers, numpy,
+safetensors, scikit-learn, swift-transformers, swift-jinja, swift-collections,
+and others) are listed with their licences in the THIRD_PARTY.md files above.
+No model weights, tokenizers of real models, datasets or voice profiles are
+included in this repository.
+
+
+MIT licence text for the Descript Audio Codec
+---------------------------------------------
+
+MIT License
+
+Copyright (c) 2023-present, Descript
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+MIT licence text for ANEMLL
+---------------------------
+
+MIT License
+
+Copyright (c) 2025, Anemll
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

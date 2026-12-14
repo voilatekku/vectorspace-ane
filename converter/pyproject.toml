@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "anefactory"
+version = "0.1.0"
+description = "Converter for running decoder-only transformer LLMs on the Apple Neural Engine through Core ML (multi-bucket enumerated shapes, prefill/decode split, read-only state KV cache)."
+readme = "README.md"
+requires-python = ">=3.10,<3.13"
+license = { text = "Apache-2.0" }
+authors = [{ name = "voilatekku" }]
+keywords = ["coreml", "apple-neural-engine", "llm", "transformers", "quantization"]
+classifiers = [
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: MacOS",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+# Version ranges for installation; the exact versions the author used and the
+# versions the test-suite was run with are pinned in requirements.txt and
+# listed in TESTED_VERSIONS.md.
+dependencies = [
+    "coremltools>=8.3.0,<9",
+    "torch>=2.5,<2.10",
+    "transformers>=4.53,<4.54",
+    "numpy>=1.26,<2.3",  # coremltools 8.3.0 + numpy 2.3 cannot convert the ext decoder
+    "safetensors>=0.4",
+    "scikit-learn<=1.5.1",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+eval = ["datasets>=4.0,<5", "tqdm"]
+# torch-side sensitive k-means palettization (coremltools.optimize.torch)
+palettize = ["kmeans1d"]
+
+[project.scripts]
+anefactory-convert = "anefactory.convert:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "slow: converts models with coremltools and runs them through Core ML (minutes; needs macOS 15+)",
+    "ane: asks Core ML for the Neural Engine (CPU_AND_NE); placement is decided by Core ML",
+]
+addopts = "-ra"

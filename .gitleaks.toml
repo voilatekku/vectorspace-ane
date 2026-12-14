@@ -1,0 +1,36 @@
+# gitleaks configuration for the release tree. Picked up automatically by
+#   gitleaks dir .
+# from the repository root, and used by `make secrets-scan` and CI.
+#
+# It keeps the complete default rule set. The only addition is an allowlist for
+# code fragments that the default "generic-api-key" rule reports although they are
+# not secrets. Each was examined (2026-12-14: 12 findings of the default rules in the
+# release tree, all of these classes; the same classes were examined in the development
+# histories, see provenance/README.md, "gitleaks false positives"):
+#
+#   1. `AutoTokenizer, Qwen3ForCausalLM` / `Qwen2Tokenizer, Qwen3ForCausalLM`:
+#      a Python import of two class names (quantization/scripts/palettize_skm.py,
+#      the two notebooks in quantization/notebooks/, the docstring example in the
+#      vendored Hugging Face Qwen3 files). The rule fires on the word "Token"
+#      followed by a long identifier.
+#   2. `..._key_cast_fp16', 'var_195_cast_fp16'`: Core ML MIL operation names.
+#   3. `uniqueKeysWithValues: expectedC1Dict.map`: a Swift initialiser label.
+#   Classes 2 and 3 occur in the release tree only as quotations: in the comments of
+#   provenance/tools/gitleaks-allowlist.toml (the configuration used for the
+#   histories, which has the same allowlist) and in provenance/README.md.
+#
+# The rules are matched against the whole line, so the allowlist covers these
+# fragments only in this exact context, not the identifiers anywhere.
+title = "vectorspace-ane release tree"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "examined false positives of generic-api-key (code identifiers, not secrets)"
+regexTarget = "line"
+regexes = [
+  '''(AutoTokenizer|Qwen2Tokenizer), Qwen3ForCausalLM''',
+  '''key(_\d+)?_cast_fp16', 'var_\d+_cast_fp16''',
+  '''uniqueKeysWithValues: expectedC[12]Dict\.map''',
+]

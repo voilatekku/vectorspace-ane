@@ -1,0 +1,11 @@
+# Core ML models are never committed; add your own to ModelTester/ (see README.md)
+*.mlpackage
+*.mlmodelc
+*.mlmodel
+
+# Xcode per-user state and build products
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+.DS_Store

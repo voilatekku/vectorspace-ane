@@ -1,0 +1,73 @@
+% No acknowledgments section (it would name people). Back-matter headings are unnumbered.
+\section{Conclusion}\label{sec:conclusion}
+
+In 2025 we built, through public Core ML APIs on iOS~18 and macOS~15, a pipeline that requests the ANE for
+Qwen3 models (C1): several context buckets as enumerated shapes of one stateful model per layer chunk,
+separate prefill and ext models, a cache in Core ML state that the decoders only read and writer models
+write, and a bucket hop without cache copy (Section~\ref{sec:design}; dated in Table~\ref{tab:priorart}). No
+placement record exists for the final pipeline. Since 2026 the overall structure is the recipe Apple
+publishes for the ANE, realized differently, as a ladder of static functions under Core AI
+\citep{apple2026coreaimodels,apple2026nerules}; where Core AI is available, most of our code is superseded
+(Section~\ref{subsec:disc-coreai}).
+
+What remains of value follows the contributions. The provenance procedure (C2) can be applied by others to
+private histories; our own record establishes independent development, not public priority, and can be
+checked by readers only once deposited (Section~\ref{subsec:method-provenance}). The as-recorded
+observations (C3), graded in a ledger of 71 claims, include four Core ML-path observations that, to our
+knowledge, are not in print (Section~\ref{subsec:obs-notinprint}).
+% source: data/claims.json (71 claims)
+The audit (C4) found that the 2025 Core ML accuracy figures were probably produced with an inexact mask and
+that the cache writer the 2025 runs used fails on a current OS, for in-graph writes as well; a pipeline of
+this kind needs an end-to-end check against a float32 reference for every OS and toolchain release, and
+calibration data kept apart from evaluation data (Sections~\ref{sec:audit} and~\ref{subsec:disc-lessons}).
+% source: converter/TESTED_VERSIONS.md; quantization/README.md "Known issues"
+The release (C5) is intended for iOS~18--26 and macOS~15--26, where Core AI is not
+available~\citep{apple2026coreai}, and was verified on macOS~26.5.2 only.
+
+Turning the observations into findings would require work that this paper deliberately does not do:
+re-measurement with repetitions, recorded units and recorded toolchains on current devices; a comparison
+with Core AI on the same device and model; and a cost model for bucket selection covering compile time,
+loadable instances, per-token cost and load boundaries (Section~\ref{subsec:disc-buckets}).
+
+\section*{Data and code availability}
+
+The converter (the Python package \texttt{anefactory}, with its test suite and the record of the 2026
+functional audit), the Swift runtime, the quantization scripts, the tester app and the evidence ledger
+are in the release repository, to be published at
+\url{https://github.com/voilatekku/vectorspace-ane}. The ledger comprises the claims file, the raw
+working notes (copied verbatim except for marked elisions), the tidy tables, the sanitized Xcode
+performance reports, the screenshots from which values were transcribed, and the scripts that build and
+validate the ledger and regenerate every data figure of this paper from the tidy tables. The tools, commit
+maps and verification logs behind the dated record are in the same repository. The scrubbed git histories
+of the five development repositories exist as git bundles whose digests are listed there; they have not yet
+been deposited in a public archive.
+% FLAG: deposit the bundles (Zenodo or Software Heritage) and replace the last sentence with "are deposited at <DOI>"
+The checks of the 2026 audit can be rerun with the converter's full test suite, which converts and runs
+Core ML models of a tiny random-weight Qwen3 on a Mac with Apple silicon; the platform and toolchain
+versions under which it passed are listed with the converter. The test suites download no model weights or
+data; the quantization and perplexity scripts fetch checkpoints and datasets from the Hugging Face Hub only
+when given Hub identifiers.
+% source: README.md "Quick start"; converter/TESTED_VERSIONS.md
+The repository is licensed under the Apache License 2.0; files copied or derived from other projects
+keep their original licenses and are listed per directory. No model weights, tokenizers of real models,
+calibration or evaluation data, or voice profiles are redistributed; models converted with the release
+are subject to their own licenses.
+
+Supporting Information (\path{paper/supplement.tex} in the release) holds the metric definitions, the
+reading-by-reading detail of Section~\ref{sec:observations}, the technique-by-technique comparison with
+Core AI, design details and the comparison with other NPU stacks.
+
+\section*{Use of AI tools}
+
+The author used Claude, an AI assistant developed by Anthropic, for auditing the repositories,
+organizing the code and writing tests, verifying references, and drafting and editing the manuscript.
+The author reviewed the results and takes full responsibility for the content.
+
+\section*{Competing interests}
+
+The author is employed by VoilaTech K.K., where the software described here was developed. The author
+declares no other competing interests.
+
+% FLAG: funding statement to be supplied by the author before submission (a "Funding" section is required
+%       by the journal; nothing is printed until the author confirms the wording, e.g. whether the work
+%       received external funding).
