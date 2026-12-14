@@ -204,7 +204,7 @@ site-packages, so an in-memory patch in the parent would silently not apply to t
   which is what the tests exercise. `apply_patches.py` reproduces this.
 * Diff: `patches/transformers-4.52.4-qwen3-three-way-head.patch`. Two changes:
   1. `Qwen3ForCausalLM` gains `lm_head_1/2/3` and returns the concatenation of their outputs
-     in place of `lm_head`'s (identical logits once the weights are copied; tested).
+     in place of `lm_head`'s (the test checks exact weight slices and agreement of logits within float32 rounding error).
   2. The block that dispatches to non-eager attention implementations is commented out, so the
      eager attention function is always used. This has a side effect, see known issues.
 * Variant: `patches/transformers-4.52.4-qwen3-three-way-head-per-head-qkv.patch` /

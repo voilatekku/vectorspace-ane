@@ -93,10 +93,14 @@ def test_three_way_head_reproduces_the_single_head():
     input_ids = torch.randint(0, 3073, (1, 12))
     with torch.no_grad():
         hidden = model.model(input_ids=input_ids).last_hidden_state
+        heads = (model.lm_head_1, model.lm_head_2, model.lm_head_3)
+        assert torch.equal(torch.cat([head.weight for head in heads]), model.lm_head.weight)
         reference = model.lm_head(hidden)
+        split = torch.cat([head(hidden) for head in heads], dim=-1)
         logits = model(input_ids=input_ids).logits
-    assert logits.shape == reference.shape
-    assert torch.equal(logits, reference)
+    assert torch.equal(logits, split)
+    # Different matrix widths can change the order of float32 accumulation.
+    torch.testing.assert_close(logits, reference, rtol=1e-6, atol=1e-6)
 
 
 def vendored(name):
